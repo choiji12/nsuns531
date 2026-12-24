@@ -1,5 +1,5 @@
 // nSuns 5/3/1 서비스워커 — 네트워크 우선, 끊기면 캐시로 (오프라인 동작)
-const CACHE = 'nsuns-v01';
+const CACHE = 'nsuns-v02';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
