@@ -337,7 +337,7 @@ h2+.lg{border-top:0}.lg .sub{display:block}.lg .xb{margin-right:-12px}
    데이터: localStorage + 자동 저장(비공개 GitHub 저장소 workout-data)
    ========================================================= */
 const KEY = 'nsuns531.v1';
-const APP_VER = 'v16';
+const APP_VER = 'v17';
 const $ = s => document.querySelector(s);
 const view = $('#view');
 
@@ -429,7 +429,7 @@ function defaults() {
     restAck: 0, // 이 세션id 뒤의 휴식은 이미 물어봄
     // 5대 목표
     goal: { total: 400, end: '2027-12-31' },
-    pr: { squat: 0, bench: 0, deadlift: 0 },
+    pr: { squat: 0, bench: 0, deadlift: 0, ohp: 0 }, // 1RM(kg). 설정에서 넣으면 TM도 계산
     sk: { planche: { ver: 2, step: 0, log: [], draft: [], aux: {} }, mu: { step: 0, log: [], draft: [], aux: {} } },
     runs: [], run: { on: false, race: '2027-10-31', start: '2027-01-04', l0: 3, limit: 150, aim: 140 },
     smoke: { quit: '2027-01-01', perDay: 0, pack: 4500, slips: [] }, // slips: 피운 것만 {id,t,why,n,memo}
@@ -921,7 +921,7 @@ function renderToday() {
   const nd = nextDay(), d = days[ui.day], cur = curFor(ui.day);
   let h = '', anyOver = false;
   if (LK.some(k => !(S.tm[k] > 0))) {
-    h += `<div class="card warn"><b>트레이닝 맥스(TM)를 먼저 넣어주세요</b><p class="sub">설정 → 트레이닝 맥스. 1RM만 알면 계산기로 바로 넣을 수 있어요.</p><button class="btn sm" data-act="goto" data-v="set">설정으로 가기</button></div>`;
+    h += `<div class="card warn"><b>1RM을 먼저 넣어주세요</b><p class="sub">설정 → 내 1RM. 모르면 아래 계산기에 최근에 든 무게와 횟수를 넣으세요.</p><button class="btn sm" data-act="goto" data-v="set">설정으로 가기</button></div>`;
   }
   h += dlCards();
   h += `<div class="chips">${days.map((x, i) => `<button class="chip ${i === ui.day ? 'on' : ''}" data-act="day" data-v="${i}">${dayLabel(x, i)}${i === nd ? ' · 다음' : ''}</button>`).join('')}</div>`;
@@ -1145,23 +1145,37 @@ async function ibSave() {
 }
 
 /* ===== 설정 ===== */
+// 1RM을 넣으면 TM을 계산. 비어 있으면 지금 TM으로 거꾸로 구한 값을 흐리게 보여줌
+const rmDot = l => `<i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(${LIFTS[l].c});margin-right:6px"></i>${LIFTS[l].n}`;
+const rmU = l => S.pr[l] > 0 ? +(S.pr[l] * (U() === 'lb' ? 2.20462 : 1)).toFixed(1) : '';
+const rmTM = l => S.tm[l] > 0 ? `TM ${fmt(S.tm[l])}${U()}` : 'TM은 자동 계산';
+const rmHint = l => S.tm[l] > 0 ? '약 ' + fmt(S.tm[l] / (S.settings.tmPct / 100), 0) : '0';
+const rmSum = () => prTotal() ? `3대 합계 <b>${fmt(prTotal(), 1)}kg</b> / ${S.goal.total}kg` : '스쿼트·벤치·데드를 다 넣으면 3대 합계가 나와요';
+function rmCard() {
+  return `<div class="card"><h2>내 1RM (${U()})</h2><div class="sub">한 번 들 수 있는 최고 무게. 넣으면 TM(${S.settings.tmPct}%)과 모든 세트 무게가 계산돼요</div>
+    ${['squat', 'bench', 'deadlift', 'ohp'].map(l => `<div class="f"><span class="lbl">${rmDot(l)}<span class="sub" id="rt-${l}">${rmTM(l)}</span></span><input type="number" inputmode="decimal" data-rm="${l}" value="${rmU(l)}" placeholder="${rmHint(l)}" aria-label="${LIFTS[l].n} 1RM"></div>`).join('')}
+    <p class="sub" id="rmsum">${rmSum()}</p>
+    <details class="wu"><summary>TM 직접 조정</summary>${LK.map(l => `<div class="f"><span class="lbl">${rmDot(l)}</span><span class="step"><button data-act="tmstep" data-l="${l}" data-v="-1" aria-label="감소">−</button><input type="number" inputmode="decimal" data-tm="${l}" value="${S.tm[l] || ''}" placeholder="0" aria-label="${LIFTS[l].n} TM"><button data-act="tmstep" data-l="${l}" data-v="1" aria-label="증가">+</button></span></div>`).join('')}</details></div>`;
+}
+function rmShow(l) { // 다음 칸 입력이 끊기지 않게 글자만 바꿈
+  $('#rt-' + l).textContent = rmTM(l); $('#rmsum').innerHTML = rmSum();
+  view.querySelector(`[data-tm="${l}"]`).value = S.tm[l] || ''; view.querySelector(`[data-rm="${l}"]`).placeholder = rmHint(l);
+}
 function renderSet() {
   const s = S.settings;
   const opt = (arr, v) => arr.map(([k, n]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${n}</option>`).join('');
-  let h = `<div class="card"><h2>프로그램</h2>
+  let h = '';
+  const prog = `<div class="card"><h2>프로그램</h2>
     <div class="f"><span class="lbl">주 운동 일수</span><select data-s="plan">${opt(['4o', '4', '5', '6s', '6d'].map(k => [k, PLANS[k].n]), s.plan)}</select></div>
     <div class="f"><span class="lbl">볼륨 (세트 수)<span class="sub">★ 세트·증량 규칙은 그대로</span></span><select data-s="vol">${opt(Object.entries(VOL).map(([k, v]) => [k, v.n]), s.vol)}</select></div>
     <div class="f"><span class="lbl">워밍업 세트 표시<span class="sub">T1 앞에 빈 바·40%·55% (기록·볼륨엔 안 들어감)</span></span><input type="checkbox" data-s="warm" ${s.warm ? 'checked' : ''}></div>
     <div class="f"><span class="lbl">날짜 버튼 이름</span><select data-s="dayName">${opt([['lift','운동 이름 (스쿼트)'],['part','타겟 부위 (하체)'],['num','일차 (2일차)']], s.dayName)}</select></div>
     <div class="f"><span class="lbl">단위</span><select data-s="unit">${opt([['kg','kg'],['lb','lb']], s.unit)}</select></div>
     <div class="f"><span class="lbl">TM 반올림 단위<span class="sub">TM·계산기 기준 (세트 무게는 내 원판 기준)</span></span><select data-s="inc">${opt([[0.5,'0.5'],[1,'1'],[1.25,'1.25'],[2.5,'2.5'],[5,'5']], s.inc)}</select></div>
-    <div class="f"><span class="lbl">TM = 1RM의<span class="sub">기본 90%</span></span><span class="step"><input type="number" inputmode="decimal" data-s="tmPct" value="${s.tmPct}" style="width:70px">%</span></div>
+    <div class="f"><span class="lbl">TM = 1RM의<span class="sub">기본 90%, 1RM을 넣을 때 적용</span></span><span class="step"><input type="number" inputmode="decimal" data-s="tmPct" value="${s.tmPct}" style="width:70px">%</span></div>
   </div>`;
-  h += `<div class="card"><h2>트레이닝 맥스 (TM)</h2><div class="sub">바꾸면 모든 세트 무게가 바로 다시 계산돼요</div>`;
-  LK.forEach(l => {
-    h += `<div class="f"><span class="lbl"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(${LIFTS[l].c});margin-right:6px"></i>${LIFTS[l].n}</span><span class="step"><button data-act="tmstep" data-l="${l}" data-v="-1" aria-label="감소">−</button><input type="number" inputmode="decimal" data-tm="${l}" value="${S.tm[l] || ''}" placeholder="0"><button data-act="tmstep" data-l="${l}" data-v="1" aria-label="증가">+</button></span></div>`;
-  });
-  h += `<h3>1RM 계산기</h3>
+  h += rmCard() + prog;
+  h += `<div class="card"><h2>1RM 계산기</h2>
     <div class="grid2">
       <label class="fld">종목<select id="cl">${opt(LK.map(l => [l, LIFTS[l].n]), 'squat')}</select></label>
       <span></span>
@@ -1365,7 +1379,7 @@ function renderTotal() {
     h += `<div class="card"><h2>${t >= G ? '추정치로는 이미 넘었어요' : `${fmt(G - t, 0)}kg 남음`}</h2><p class="sub" style="margin:6px 0 0">${t >= G ? '컨디션 좋은 날 실제로 들어 보고 아래에 적어 주세요.' : `연말까지 매달 <b>+${fmt(need, 1)}kg</b> 필요 (3종목 합계)`}<br>${f ? `최근 추세: 매달 ${f.perMonth >= 0 ? '+' : ''}${fmt(f.perMonth, 1)}kg${f.date ? ` → <b>${fullDate(f.date)}</b> 예상` : ''}` : '3주 이상 기록이 쌓이면 달성 예상일이 나와요.'}</p></div>`;
   }
   h += `<div class="card"><h2>3대 합계 (추정)</h2><div class="sub">★ 세트로 계산한 스쿼트+벤치+데드 1RM (kg)</div><div class="chart" id="g-tot"></div></div>`;
-  h += `<div class="card"><h2>실측 1RM</h2><div class="sub">직접 들어 본 최고 무게(kg). 합계가 ${G}을 넘으면 목표 달성</div>${BIG3.map(l => `<div class="f"><span class="lbl">${LIFTS[l].n}</span><input type="number" inputmode="decimal" data-pr="${l}" value="${S.pr[l] || ''}" placeholder="-"></div>`).join('')}<p class="sub" id="prsum">합계 ${prTotal() ? fmt(prTotal(), 1) + 'kg' : '-'}</p></div>`;
+  h += `<div class="card"><h2>실측 1RM</h2><div class="sub">직접 들어 본 최고 무게(kg). 합계가 ${G}을 넘으면 목표 달성. 여기서 바꾸면 TM은 그대로</div>${BIG3.map(l => `<div class="f"><span class="lbl">${LIFTS[l].n}</span><input type="number" inputmode="decimal" data-pr="${l}" value="${S.pr[l] || ''}" placeholder="-"></div>`).join('')}<p class="sub" id="prsum">합계 ${prTotal() ? fmt(prTotal(), 1) + 'kg' : '-'}</p></div>`;
   view.innerHTML = h;
   lineChart($('#g-tot'), [{ n: '', c: '--s1', pts: totalSeries() }], { unit: 'kg', label: '3대 합계', empty: '스쿼트·벤치·데드의 ★ 세트를 한 번씩 하면 표시돼요' });
 }
@@ -1934,7 +1948,7 @@ view.addEventListener('click', async e => {
   else if (a === 'ibdel') { if (await ask(v + ' 인바디 기록을 삭제할까요?')) { S.inbody = S.inbody.filter(r => r.d !== v); save(); render(); } }
   else if (a === 'tmstep') {
     const l = b.dataset.l; setTM(l, (S.tm[l] || 0) + (+v) * (+S.settings.inc || 2.5), '수동 ±');
-    view.querySelector(`[data-tm="${l}"]`).value = S.tm[l];
+    rmShow(l);
   }
   else if (a === 'calcapply') { setTM(b.dataset.l, +v, '1RM 계산기'); toast(`${LIFTS[b.dataset.l].n} TM ${fmt(S.tm[b.dataset.l])}${U()} 적용`); render(); }
   else if (a === 'invstep') {
@@ -1971,7 +1985,13 @@ view.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'sdate') { const c = curFor(ui.day); if (c) { c.date = t.value; save(); } }
   else if (t.id === 'cl') calcOut();
-  else if (t.dataset.tm) { setTM(t.dataset.tm, t.value, '수동 입력'); t.value = S.tm[t.dataset.tm] || ''; }
+  else if (t.dataset.rm) {
+    const l = t.dataset.rm, v = Math.max(0, num(t.value) || 0);
+    S.pr[l] = +toKg(v).toFixed(2); save();
+    if (v) setTM(l, v * S.settings.tmPct / 100, '1RM 입력');
+    rmShow(l);
+  }
+  else if (t.dataset.tm) { setTM(t.dataset.tm, t.value, '수동 입력'); rmShow(t.dataset.tm); }
   else if (t.dataset.inv) {
     S.settings.inv[t.dataset.inv] = Math.max(0, Math.floor(+t.value || 0)); t.value = S.settings.inv[t.dataset.inv];
     save(); $('#invinfo').innerHTML = invInfo();
