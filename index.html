@@ -337,7 +337,7 @@ h2+.lg{border-top:0}.lg .sub{display:block}.lg .xb{margin-right:-12px}
    데이터: localStorage (이 기기 안에만 저장)
    ========================================================= */
 const KEY = 'nsuns531.v1';
-const APP_VER = 'v14';
+const APP_VER = 'v15';
 const $ = s => document.querySelector(s);
 const view = $('#view');
 
@@ -433,7 +433,7 @@ function defaults() {
     sk: { planche: { ver: 2, step: 0, log: [], draft: [], aux: {} }, mu: { step: 0, log: [], draft: [], aux: {} } },
     runs: [], run: { on: false, race: '2027-10-31', start: '2027-01-04', l0: 3, limit: 150, aim: 140 },
     smoke: { quit: '2027-01-01', perDay: 0, pack: 4500, slips: [] }, // slips: 피운 것만 {id,t,why,n,memo}
-    vids: [], vcat: ['명상', '스트레칭', '발목', '목'], // 영상 모음 {id: 유튜브 id, n: 제목, c: 분류, t: 넣은 시각}
+    vids: [], vcat: ['명상', '스트레칭'], // 영상 모음 {id: 유튜브 id, n: 제목, c: 분류, t: 넣은 시각}
   };
 }
 function merge(d, s) {
@@ -454,6 +454,7 @@ function merge(d, s) {
   if (!Array.isArray(o.runs)) o.runs = [];
   o.vids = (Array.isArray(o.vids) ? o.vids : []).filter(x => x && /^[\w-]{11}$/.test(x.id));
   if (!Array.isArray(o.vcat)) o.vcat = d.vcat;
+  o.vcat = o.vcat.filter(c => !['발목', '목'].includes(c) || o.vids.some(x => x.c === c)); // v14 기본 분류였던 것 정리
   return o;
 }
 let S;
@@ -1504,7 +1505,7 @@ function vidSheet(id) {
   if (!old) fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)).then(r => r.ok ? r.json() : Promise.reject()).then(j => {
     if (!VS || VS.id !== id || !$('#vn')) return;
     if (!$('#vn').value) $('#vn').value = j.title;
-    const g = VGUESS.find(([re]) => re.test(j.title));
+    const g = VGUESS.find(([re, c]) => re.test(j.title) && vCats().includes(c));
     if (!VS.touched && g) vPick(g[1]);
   }).catch(() => { if ($('#vn')) $('#vn').placeholder = '제목을 적어 주세요'; });
 }
@@ -1519,7 +1520,7 @@ function renderHome() {
     <div class="halves">${half('planche')}${half('mu')}</div>
     <button class="pick" data-gx="open" data-v="smoke"><span class="nm">금연</span><span class="bn">${sm.before ? 'D-' + sm.left : sm.streak + '<small>일 연속</small>'}</span>${sm.before ? `<span class="sub">${esc(sg.nx)}</span>` : `<span class="d14" style="margin-top:14px" role="img" aria-label="최근 14일">${Array.from({ length: 14 }, (_, i) => { const d = addDays(t, i - 13); return `<i class="${d < q ? '' : slipsOf(d).length ? 'b' : 'g'}"></i>`; }).join('')}</span>`}</button>
     <button class="pick" data-gx="open" data-v="run"><span class="nm">하프마라톤</span><span class="md">${S.run.on ? '최장 ' + fmt(longest(), 1) + 'km' : '아직 시작 전'}</span><span class="trk" style="display:block"><i style="width:${rg.p * 100}%"></i></span><span class="trl"><span>0</span><span>${HALF}km</span></span></button>
-    <button class="pick vt" data-gx="vids"><span><span class="nm">영상 모음</span><b>${S.vids.length ? S.vids.length + '개' : '명상 · 스트레칭 · 발목 · 목'}</b></span>${S.vids.length ? `<span class="vts">${S.vids.slice().sort((a, b) => b.t - a.t).slice(0, 2).map(x => thumb(x.id)).join('')}</span>` : CHEV}</button>
+    <button class="pick vt" data-gx="vids"><span><span class="nm">영상 모음</span><b>${S.vids.length ? S.vids.length + '개' : '명상 · 스트레칭'}</b></span>${S.vids.length ? `<span class="vts">${S.vids.slice().sort((a, b) => b.t - a.t).slice(0, 2).map(x => thumb(x.id)).join('')}</span>` : CHEV}</button>
     <button class="btn ghost" data-gx="data">백업 · 데이터</button>`;
 }
 
