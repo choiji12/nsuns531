@@ -61,7 +61,7 @@ main{padding:0 16px calc(120px + env(safe-area-inset-bottom));max-width:640px;ma
 .card{background:var(--surface);border-radius:20px;padding:18px;margin:0 0 12px}
 .card h2{font-size:17px;margin:0;letter-spacing:-.3px;font-weight:650}
 .card h3{font-size:15px;margin:20px 0 8px;font-weight:600}
-.sub{color:var(--ink2);font-size:14px}
+.sub{color:var(--ink2);font-size:14px}.lk{color:var(--tint);font-weight:650}
 .mt{margin-top:10px}
 .hint{margin:4px 6px 16px}
 .empty{color:var(--ink2);font-size:15px;text-align:center;padding:30px 0}
@@ -334,10 +334,10 @@ h2+.lg{border-top:0}.lg .sub{display:block}.lg .xb{margin-right:-12px}
 'use strict';
 /* =========================================================
    nSuns 5/3/1 LP — 개인용 PWA
-   데이터: localStorage (이 기기 안에만 저장)
+   데이터: localStorage + 자동 저장(비공개 GitHub 저장소 workout-data)
    ========================================================= */
 const KEY = 'nsuns531.v1';
-const APP_VER = 'v15';
+const APP_VER = 'v16';
 const $ = s => document.querySelector(s);
 const view = $('#view');
 
@@ -459,8 +459,16 @@ function merge(d, s) {
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+// 자동 저장 상태. 토큰은 이 키에만 두고 S(백업 파일·서버 기록)에는 넣지 않음
+const SKEY = 'nsuns531.sync';
+let SY = null, rev = 0;
+try { SY = JSON.parse(localStorage.getItem(SKEY)); } catch (e) { /* 아래에서 새로 만듦 */ }
+SY = { token: '', sha: '', pend: [], dirty: false, at: 0, err: '', ...(SY || {}) };
+if (!S) { SY.sha = ''; SY.dirty = false; } // 폰 기록이 사라졌으면 서버에서 다시 받음
 S = merge(defaults(), S || {});
 function save() {
+  rev++;
+  if (SY.token) { if (!SY.dirty) { SY.dirty = true; sySave(); } syLater(); }
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { toast('저장 실패: 저장 공간이 부족해요. 백업 후 정리하세요.'); }
 }
@@ -551,12 +559,139 @@ function toast(msg, ms = 3200) {
 $('#toast').onclick = () => $('#toast').hidden = true;
 
 // 앱 알림창: 첫 줄은 제목, 나머지는 설명
-function ask(msg) {
+function ask(msg, no = '취소', yes = '확인') {
   const [t, ...r] = msg.split('\n'), el = $('#ask'), red = /지울|삭제|멈출/.test(t);
-  el.innerHTML = `<div class="alert" role="alertdialog" aria-modal="true"><b>${esc(t)}</b>${r.length ? `<p>${esc(r.join('\n'))}</p>` : ''}<div><button data-a="0">취소</button><button data-a="1" class="${red ? 'r' : ''}">확인</button></div></div>`;
+  el.innerHTML = `<div class="alert" role="alertdialog" aria-modal="true"><b>${esc(t)}</b>${r.length ? `<p>${esc(r.join('\n'))}</p>` : ''}<div><button data-a="0">${no}</button><button data-a="1" class="${red ? 'r' : ''}">${yes}</button></div></div>`;
   el.hidden = false;
   return new Promise(res => { el.onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; el.hidden = true; res(b.dataset.a === '1'); }; });
 }
+
+/* ---------- 자동 저장 (비공개 GitHub 저장소) ----------
+   바뀌면 12초 뒤·화면을 벗어날 때 올리고, 앱을 열 때 서버 쪽이 바뀌었는지 확인한다.
+   양쪽이 다르게 바뀌었으면 물어보고, 고르지 않은 쪽도 저장소에 남긴다. */
+const SREPO = 'choiji12/workout-data', SFILE = 'data.json';
+const SLINK = 'https://github.com/settings/personal-access-tokens/new?name=workout-app&target_name=choiji12&expires_in=none&contents=write';
+const SERR = {
+  auth: '토큰이 만료됐거나 지워졌어요. 새로 만들어 붙여넣으세요.',
+  perm: '토큰으로 workout-data에 저장할 수 없어요. 저장소 선택과 Contents 쓰기 권한을 확인하세요.',
+  net: '인터넷이 연결되면 저장돼요.',
+  srv: '깃허브가 응답하지 않아요. 잠시 뒤 다시 저장해요.',
+  bad: '서버 기록 파일을 읽을 수 없어요. 폰 기록은 그대로예요.',
+};
+const syCode = s => s === 401 ? 'auth' : s === 403 || s === 404 ? 'perm' : s === 0 ? 'net' : s === 'bad' ? 'bad' : 'srv';
+let syBusy = false, syT = 0;
+function sySave() { try { localStorage.setItem(SKEY, JSON.stringify(SY)); } catch (e) { /* 저장 공간 부족은 save()가 알림 */ } }
+function syLater(ms = 12000) { clearTimeout(syT); syT = setTimeout(() => sync(), ms); }
+function b64(t) { const u = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }
+const unb64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, '')), c => c.charCodeAt(0)));
+async function blobSha(t) { // git이 파일에 붙이는 번호와 같은 값
+  const u = new TextEncoder().encode(t), h = new TextEncoder().encode(`blob ${u.length}\0`), a = new Uint8Array(h.length + u.length);
+  a.set(h); a.set(u, h.length);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', a))].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function gh(path, { put, raw } = {}) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 20000), body = put && JSON.stringify(put);
+  try {
+    const r = await fetch('https://api.github.com/repos/' + SREPO + path, {
+      method: put ? 'PUT' : 'GET', body, cache: 'no-store', signal: c.signal, keepalive: !!body && body.length < 60000,
+      headers: { Authorization: 'Bearer ' + SY.token, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    });
+    return { s: r.status, d: r.ok ? await (raw ? r.text() : r.json()) : null };
+  } catch (e) { return { s: 0 }; } finally { clearTimeout(t); }
+}
+const sStamp = () => { const d = new Date(); return `${today()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
+const hasRec = o => !!(o.current || ['sessions', 'inbody', 'runs', 'tmLog', 'vids'].some(k => o[k].length) || o.smoke.slips.length || ['planche', 'mu'].some(k => o.sk[k].step || o.sk[k].log.length || o.sk[k].draft.length) || [o.tm, o.pr].some(m => Object.values(m).some(v => +v > 0)));
+const recSum = o => `운동 ${o.sessions.length} · 맨몸 ${o.sk.planche.log.length + o.sk.mu.log.length} · 달리기 ${o.runs.length} · 인바디 ${o.inbody.length} · 영상 ${o.vids.length}`;
+function syOk(sha, r0) { SY.sha = sha; SY.dirty = rev !== r0; SY.at = Date.now(); SY.pend = []; return true; }
+async function syPush() {
+  const r0 = rev, txt = JSON.stringify(S, null, 1), h = await blobSha(txt);
+  if (h === SY.sha) return syOk(h, r0);
+  SY.pend = [...SY.pend, h].slice(-10); sySave(); // 응답을 못 받고 앱이 닫혀도 내가 올린 것인지 알 수 있게
+  const r = await gh('/contents/' + SFILE, { put: { message: `${APP_VER} ${sStamp()}`, content: b64(txt), ...(SY.sha ? { sha: SY.sha } : {}) } });
+  return r.d ? syOk(r.d.content.sha, r0) : r.s;
+}
+async function syFull() {
+  const r0 = rev, r = await gh('/contents/' + SFILE);
+  if (r.s === 404) { SY.sha = ''; return syPush(); }
+  if (!r.d) return r.s;
+  const sha = r.d.sha;
+  if (sha === SY.sha || SY.pend.includes(sha)) { SY.sha = sha; return syPush(); }
+  if (await blobSha(JSON.stringify(S, null, 1)) === sha) return syOk(sha, r0);
+  if (SY.sha && !SY.dirty && Date.now() - SY.at < 60000) return true; // 방금 올린 직후엔 옛 내용이 올 수 있음
+  let o;
+  try {
+    let t = r.d.content ? unb64(r.d.content) : '';
+    if (!t) { const w = await gh('/contents/' + SFILE, { raw: true }); if (!w.d) return w.s; t = w.d; } // 1MB 넘으면 본문이 따로 옴
+    o = JSON.parse(t); if (!o.settings || !o.tm) return 'bad';
+    o = merge(defaults(), o);
+  } catch (e) { return 'bad'; }
+  const take = () => {
+    S = o; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { return 'srv'; }
+    ui.day = null; syOk(sha, rev); render(); return true;
+  };
+  if (!hasRec(S) || (SY.sha && !SY.dirty && rev === r0)) return take();
+  if (!hasRec(o)) { SY.sha = sha; return syPush(); }
+  if (!$('#ask').hidden) return 'later';
+  const phone = await ask(`어느 기록을 쓸까요?\n서버와 이 폰의 기록이 달라요.\n\n서버: ${recSum(o)}\n이 폰: ${recSum(S)}\n\n고르지 않은 기록도 깃허브에 남아요.`, '서버 기록', '이 폰 기록');
+  if (phone) { SY.sha = sha; return syPush(); }
+  const k = await gh(`/contents/old/phone-${sStamp().replace(/\D/g, '')}.json`, { put: { message: `폰 기록 보관 ${sStamp()}`, content: b64(JSON.stringify(S, null, 1)) } });
+  return k.d ? take() : k.s;
+}
+async function sync() {
+  if (!SY.token || syBusy) return;
+  clearTimeout(syT); syBusy = true; syShow();
+  const tk = SY.token; let c;
+  try {
+    c = SY.sha && SY.dirty ? await syPush() : await syFull();
+    if (c === 409 || c === 422) c = await syFull(); // 서버 쪽이 먼저 바뀜
+  } catch (e) { c = 'srv'; }
+  syBusy = false;
+  if (SY.token !== tk) { syShow(); return; } // 도중에 연결을 끊음
+  SY.err = c === true || c === 'later' ? '' : syCode(c);
+  sySave(); syShow();
+  if (SY.err ? ['net', 'srv'].includes(SY.err) : SY.dirty || c === 'later') syLater(SY.err ? 60000 : 12000);
+}
+function syText() {
+  if (syBusy) return '저장 중…';
+  if (SY.err) return SERR[SY.err];
+  if (SY.dirty) return '곧 저장돼요';
+  if (!SY.at) return '아직 저장 전';
+  const d = new Date(SY.at); return `저장됨 · ${d.getMonth() + 1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+const syStop = () => ['auth', 'perm', 'bad'].includes(SY.err);
+const syHome = () => !SY.token ? '자동 저장 켜기' : syStop() ? '자동 저장이 멈췄어요' : SY.err ? '데이터 · 연결되면 저장' : '데이터 · ' + syText();
+function syCard() {
+  const form = `<p class="sub">1. <a class="lk" href="${SLINK}" target="_blank" rel="noopener">깃허브에서 토큰 만들기</a><br>2. Repository access → <b>Only select repositories</b> → <b>workout-data</b><br>3. 맨 아래 Generate token → 복사해서 아래에 붙여넣기</p>
+    <label class="fld">토큰<input id="syt" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <button class="btn mt" data-act="syon">연결</button>`;
+  if (!SY.token) return `<h2>자동 저장</h2><p class="sub">한 번만 연결하면 기록이 바뀔 때마다 네 깃허브 비공개 저장소에 저장돼요.</p>${form}`;
+  return `<h2>자동 저장</h2><p class="sub" id="syst" role="status"${syStop() ? ' style="color:var(--bad)"' : ''}>${syText()}</p>
+    ${['auth', 'perm'].includes(SY.err) ? form : `<button class="btn mt" data-act="synow" ${syBusy ? 'disabled' : ''}>지금 저장</button>`}
+    <button class="btn ghost mt" data-act="syoff">연결 끊기</button>`;
+}
+function syShow() {
+  const c = $('#syc'), h = $('#syh');
+  if (c && document.activeElement?.id !== 'syt') c.innerHTML = syCard();
+  if (h) h.textContent = syHome();
+}
+async function syConnect() {
+  const t = $('#syt').value.trim(), old = SY;
+  if (!/^github_pat_\w{20,}$/.test(t)) { toast('github_pat_ 로 시작하는 토큰을 붙여넣으세요'); return; }
+  if (syBusy) return;
+  $('#syt').blur(); syBusy = true;
+  SY = old.token ? { ...old, token: t, err: '' } : { token: t, sha: '', pend: [], dirty: false, at: 0, err: '' }; // 끊었던 동안의 변경은 모르므로 처음부터 비교
+  const r = await gh('');
+  syBusy = false;
+  if (!r.d || !r.d.private) {
+    SY = old;
+    toast(r.d ? '저장소가 공개로 되어 있어 연결하지 않았어요' : r.s === 401 ? '토큰이 맞지 않아요. 전체를 다시 복사하세요' : r.s === 404 || r.s === 403 ? '이 토큰으로 workout-data가 안 보여요. 저장소 선택을 확인하세요' : '연결 실패: 인터넷을 확인하세요', 5000);
+    return;
+  }
+  sySave(); await sync();
+  if (SY.token && !SY.err) toast('자동 저장 연결됨 ✓');
+}
+window.addEventListener('online', () => sync());
+document.addEventListener('visibilitychange', () => { if (!document.hidden || SY.dirty) sync(); });
 
 /* ---------- 휴식 타이머 ---------- */
 let timerStart = 0, timerI = null;
@@ -1062,8 +1197,9 @@ function renderSet() {
 }
 function renderData() {
   let h = '';
-  h += `<div class="card"><h2>데이터</h2><p class="sub">기록은 이 아이폰 안에만 저장돼요. 가끔 백업 파일을 만들어 두세요 (파일 앱·iCloud 저장 가능).</p>
-    <button class="btn" data-act="export">백업 파일 만들기</button>
+  h += `<div class="card" id="syc">${syCard()}</div>`;
+  h += `<div class="card"><h2>백업 파일</h2><p class="sub">자동 저장을 켜면 따로 만들지 않아도 돼요.</p>
+    <button class="btn ghost" data-act="export">백업 파일 만들기</button>
     <button class="btn ghost mt" data-act="import">백업 파일 불러오기</button>
     <button class="btn danger mt" data-act="wipe">모든 기록 지우기</button></div>`;
   h += `<div class="card"><h2>아이폰에 설치</h2><p class="sub">Safari에서 이 페이지 열기 → 아래 공유 버튼 → <b>홈 화면에 추가</b>. 이후 아이콘으로 열면 전체 화면·오프라인으로 동작해요.</p><p class="sub">5대 목표 · nSuns 5/3/1 · ${APP_VER}</p></div>`;
@@ -1521,7 +1657,7 @@ function renderHome() {
     <button class="pick" data-gx="open" data-v="smoke"><span class="nm">금연</span><span class="bn">${sm.before ? 'D-' + sm.left : sm.streak + '<small>일 연속</small>'}</span>${sm.before ? `<span class="sub">${esc(sg.nx)}</span>` : `<span class="d14" style="margin-top:14px" role="img" aria-label="최근 14일">${Array.from({ length: 14 }, (_, i) => { const d = addDays(t, i - 13); return `<i class="${d < q ? '' : slipsOf(d).length ? 'b' : 'g'}"></i>`; }).join('')}</span>`}</button>
     <button class="pick" data-gx="open" data-v="run"><span class="nm">하프마라톤</span><span class="md">${S.run.on ? '최장 ' + fmt(longest(), 1) + 'km' : '아직 시작 전'}</span><span class="trk" style="display:block"><i style="width:${rg.p * 100}%"></i></span><span class="trl"><span>0</span><span>${HALF}km</span></span></button>
     <button class="pick vt" data-gx="vids"><span><span class="nm">영상 모음</span><b>${S.vids.length ? S.vids.length + '개' : '명상 · 스트레칭'}</b></span>${S.vids.length ? `<span class="vts">${S.vids.slice().sort((a, b) => b.t - a.t).slice(0, 2).map(x => thumb(x.id)).join('')}</span>` : CHEV}</button>
-    <button class="btn ghost" data-gx="data">백업 · 데이터</button>`;
+    <button class="btn ghost" data-gx="data" id="syh">${syHome()}</button>`;
 }
 
 /* ---------- 플란체·머슬업 화면 ---------- */
@@ -1641,7 +1777,7 @@ window.addEventListener('scroll', onScroll, { passive: true });
 function render() {
   document.body.dataset.g = ui.goal || '';
   const G = ui.goal, nav = $('.tabs'), tabs = G ? TABS[G] : [];
-  $('#title').textContent = G ? GOALS[G].n : ui.tab === 'data' ? '백업 · 데이터' : ui.tab === 'cal' ? '캘린더' : ui.tab === 'vids' ? '영상 모음' : S.goal.end.slice(0, 4) + '년 목표';
+  $('#title').textContent = G ? GOALS[G].n : ui.tab === 'data' ? '데이터' : ui.tab === 'cal' ? '캘린더' : ui.tab === 'vids' ? '영상 모음' : S.goal.end.slice(0, 4) + '년 목표';
   queueMicrotask(() => view.querySelectorAll('.chips:not(.wrap) .on').forEach(x => { const p = x.parentNode; p.scrollLeft = x.offsetLeft - p.offsetLeft - (p.clientWidth - x.offsetWidth) / 2; }));
   $('#mini').textContent = $('#title').textContent;
   $('#back').hidden = !G && !['data', 'cal', 'vids'].includes(ui.tab);
@@ -1808,10 +1944,15 @@ view.addEventListener('click', async e => {
   }
   else if (a === 'invreset') { S.settings.inv = defaultInv(U()); save(); render(); }
   else if (a === 'progreset') { S.settings.prog = defaultProg(U()); save(); render(); }
+  else if (a === 'syon') await syConnect();
+  else if (a === 'synow') { await sync(); toast(SY.err ? SERR[SY.err] : '저장됨 ✓'); }
+  else if (a === 'syoff') {
+    if (await ask('자동 저장을 끊을까요?\n폰과 깃허브의 기록은 그대로 남아요.')) { SY = { token: '', sha: '', pend: [], dirty: false, at: 0, err: '' }; sySave(); clearTimeout(syT); syShow(); }
+  }
   else if (a === 'export') exportData();
   else if (a === 'import') $('#imp').click();
   else if (a === 'wipe') {
-    if (await ask('5개 목표의 기록(운동·인바디·플란체·머슬업·달리기·금연)과 영상 모음을 전부 지울까요? 되돌릴 수 없어요.') && await ask('정말 지울까요? 백업은 해두셨나요?')) {
+    if (await ask('5개 목표의 기록(운동·인바디·플란체·머슬업·달리기·금연)과 영상 모음을 전부 지울까요?') && await ask(SY.token ? '정말 지울까요?\n서버의 현재 기록도 비워져요. 깃허브의 이전 저장본은 남아요.' : '정말 지울까요?\n자동 저장이 꺼져 있어 되돌릴 수 없어요.')) {
       S = defaults(); save(); ui.day = null; toast('모두 지웠어요'); render();
     }
   }
@@ -1855,7 +1996,7 @@ window.addEventListener('resize', () => {
 });
 
 /* ---------- 시작 ---------- */
-render();
+render(); sync();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
