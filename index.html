@@ -6,151 +6,330 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="nSuns">
-<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="5대 목표">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>nSuns 5/3/1</title>
+<title>5대 목표</title>
 <style>
 :root{
-  color-scheme:light;
-  --page:#f2f2f4;--surface:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
-  --border:rgba(11,11,11,.10);--wash:rgba(37,125,224,.08);
-  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;
-  --accent:#257de0;--good:#006c10;--bad:#dc3c3d;
+  color-scheme:dark;
+  --page:#000;--surface:#1c1c1e;--fill:#2c2c2e;--fill2:#3a3a3c;--ink:#fff;--ink2:#a1a1a8;--grid:rgba(120,120,128,.26);--axis:#5a5a5f;
+  --border:transparent;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s6:#0aac23;
+  --accent:#338ced;--on:#fff;
+  --good:#53c556;--bad:#ff6961;
+  --num:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    color-scheme:dark;
-    --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;
-    --border:rgba(255,255,255,.10);--wash:rgba(51,140,237,.14);
-    --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;
-    --accent:#338ced;--good:#53c556;--bad:#eb6263;
-  }
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Segoe UI",sans-serif;background:var(--page);color:var(--ink);
-  -webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
-button{font:inherit;cursor:pointer}
-.top{position:sticky;top:0;z-index:5;background:var(--page);padding:calc(env(safe-area-inset-top) + 12px) 16px 6px}
-.top h1{margin:0;font-size:26px;letter-spacing:-.5px}
-main{padding:0 12px calc(96px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
-.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:var(--surface);border-top:1px solid var(--border);
-  padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;padding:8px 0 10px;background:none;border:0;color:var(--ink2);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.tabs button svg{width:24px;height:24px}
-.tabs button.on{color:var(--accent);font-weight:600}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin:10px 0}
-.card h2{font-size:16px;margin:0}
-.card h3{font-size:14px;margin:14px 0 6px;color:var(--ink2);font-weight:600}
-.sub{color:var(--ink2);font-size:13px}
-.mt{margin-top:8px}
-.hint{margin:6px 4px 12px}
-.empty{color:var(--ink2);font-size:14px;text-align:center;padding:28px 0}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:14px;white-space:nowrap}
-.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.dayhead{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:8px 4px 0}
-.dayhead h2{margin:2px 0 0;font-size:19px}
-.ih{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
-.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--wash);color:var(--accent);vertical-align:2px;margin-left:4px}
-.set{display:grid;grid-template-columns:22px 1fr auto 44px;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--grid)}
-.set .n{color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums;text-align:center}
-.set .w{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
-.set .w small{font-size:12px;font-weight:500;color:var(--ink2);margin-left:1px}
-.set .p{color:var(--ink2);font-size:12px;margin-top:1px}
-.set.top .n{color:var(--accent);font-weight:700}
-.set.top .w{color:var(--accent)}
-.chk{width:42px;height:42px;border-radius:11px;border:2px solid var(--axis);background:none;font-size:20px;font-weight:700;color:#fff;padding:0}
-.set.done .chk{background:var(--accent);border-color:var(--accent)}
-.set.done .w,.set.done .w small{color:var(--ink2)}
-.set.done .w{text-decoration:line-through;text-decoration-color:var(--axis)}
-input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--page);border:1px solid var(--border);border-radius:9px;padding:8px 10px}
-textarea{width:100%;resize:vertical;margin-top:8px}
-input[type=number]{width:92px;text-align:right}
-input.reps::-webkit-inner-spin-button,input.reps::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-input.reps{-moz-appearance:textfield;width:62px;text-align:center;padding:8px 4px;border-color:var(--accent)}
-input[type=date]{min-width:0}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
-.btn{display:block;width:100%;padding:14px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-size:16px;font-weight:650}
-.btn.ghost{background:var(--surface);color:var(--accent);border:1px solid var(--border)}
-.btn.danger{background:var(--surface);color:var(--bad);border:1px solid var(--border)}
-.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:14px}
-.f{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--grid);gap:10px;min-height:48px}
-.f:first-of-type{border-top:0}
-.f .lbl{font-size:15px}
-.f .lbl .sub{display:block;font-size:12px}
-.step{display:flex;align-items:center;gap:6px}
-.step button{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--page);color:var(--ink);font-size:18px;padding:0}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
-.stats.s3{grid-template-columns:repeat(3,1fr)}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px}
-.stat .k{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:5px}
-.stat .k i{width:9px;height:9px;border-radius:3px;display:inline-block}
-.stat .v{font-size:22px;font-weight:700;margin-top:2px;letter-spacing:-.3px}
-.stat .v small{font-size:13px;font-weight:500;color:var(--ink2)}
-.stat .d{font-size:12px;margin-top:1px;color:var(--ink2)}
+body{--wash:color-mix(in srgb,var(--accent) 17%,transparent);--tint:color-mix(in srgb,var(--accent) 72%,#fff);}
+body[data-g=planche]{--accent:#e76624;--on:#160700}
+body[data-g=run]{--accent:#00a888;--on:#00140f}
+body[data-g=mu]{--accent:#d28e05;--on:#150d00}
+body[data-g=smoke]{--accent:#0aac23;--on:#001403}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--page)}
+html{overflow-x:clip}
+body{font-family:-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);
+  -webkit-text-size-adjust:100%;overscroll-behavior-y:none;font-size:16px;line-height:1.4;word-break:keep-all;overflow-wrap:break-word}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+
+/* 상단 */
+.top{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top);transition:background .2s}
+.top.sc{background:rgba(18,18,19,.78);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 .5px 0 var(--grid)}
+.topin{height:44px;display:grid;grid-template-columns:52px 1fr 52px;align-items:center;max-width:640px;margin:0 auto}
+#back{width:48px;height:44px;background:none;border:0;color:var(--tint);padding:0;display:grid;place-items:center}
+#back svg{width:24px;height:24px}
+#mini{grid-column:2;text-align:center;font-weight:600;font-size:16px;opacity:0;transform:translateY(5px);transition:.2s}
+.sc #mini{opacity:1;transform:none}
+#title{margin:0 auto;max-width:640px;padding:2px 20px 10px;font-size:33px;line-height:1.15;letter-spacing:-.9px;font-weight:750}
+main{padding:0 16px calc(120px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+@keyframes push{from{opacity:0;transform:translateX(34px)}}
+@keyframes pop{from{opacity:0;transform:translateX(-24px)}}
+@keyframes fade{from{opacity:0}}
+.a-push{animation:push .32s cubic-bezier(.2,.8,.2,1)}.a-pop{animation:pop .3s cubic-bezier(.2,.8,.2,1)}.a-fade{animation:fade .2s}
+
+/* 탭 */
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;justify-content:center;background:rgba(18,18,19,.8);
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 -.5px 0 var(--grid);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:160px;padding:8px 0 7px;background:none;border:0;color:#8b8b92;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs svg{width:25px;height:25px}
+.tabs .on{color:var(--tint)}
+
+/* 카드·글자 */
+.card{background:var(--surface);border-radius:20px;padding:18px;margin:0 0 12px}
+.card h2{font-size:17px;margin:0;letter-spacing:-.3px;font-weight:650}
+.card h3{font-size:15px;margin:20px 0 8px;font-weight:600}
+.sub{color:var(--ink2);font-size:14px}
+.mt{margin-top:10px}
+.hint{margin:4px 6px 16px}
+.empty{color:var(--ink2);font-size:15px;text-align:center;padding:30px 0}
+.warn{background:color-mix(in srgb,var(--accent) 20%,#141416)}
+.warn b{font-size:17px}.warn p{margin:6px 0 14px}
+.dayhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:8px 6px 14px}
+.dayhead h2{margin:2px 0 0;font-size:22px;letter-spacing:-.5px;line-height:1.2}
+.ih{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.ih:has(.xb){align-items:center;margin:-8px -8px 4px}
+.tag{font-size:12px;font-weight:700;padding:2px 7px;border-radius:7px;background:var(--wash);color:var(--tint);margin-left:7px;vertical-align:2px}
 .up{color:var(--good)!important}.down{color:var(--bad)!important}
-.chart{position:relative;margin-top:6px;min-height:40px}
+.card a{color:var(--tint)}
+
+/* 버튼 */
+.btn{display:block;width:100%;min-height:52px;padding:14px 18px;border-radius:15px;border:0;background:var(--accent);color:var(--on);font-size:17px;font-weight:650;letter-spacing:-.2px;transition:transform .12s,opacity .12s;text-align:center}
+.btn.ghost{background:var(--wash);color:var(--tint)}
+.btn.danger{background:rgba(255,105,97,.15);color:var(--bad)}
+.btn.sm{display:inline-block;width:auto;min-height:40px;padding:9px 16px;font-size:15px;border-radius:12px}
+.btn:active,.pick:active,.half:active{transform:scale(.975)}
+.btn:disabled{opacity:.35}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 12px;margin:0 -16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;margin:0;padding:2px 0}
+.chip{border:0;background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:500;white-space:nowrap}
+.card .chip,.shin .chip{background:var(--fill)}
+.chip.on,.card .chip.on,.shin .chip.on{background:var(--accent);color:var(--on);font-weight:650}
+.seg{display:flex;background:var(--surface);border-radius:12px;padding:3px;margin:0 0 14px}
+.card .seg{background:var(--fill);margin:0}
+.seg button{flex:1;border:0;background:none;color:var(--ink);padding:8px 2px;border-radius:9.5px;font-size:14px;font-weight:500;line-height:1.2;min-width:0}
+.seg button small{display:block;font-size:11px;color:var(--ink2);font-weight:400}
+.seg .on{background:#636366;font-weight:650;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.seg .on small{color:#fff}
+.xb{background:none;border:0;color:var(--ink2);font-size:18px;width:44px;height:44px;flex:none;border-radius:50%}
+.xb:active{background:var(--fill)}
+
+/* 입력 */
+input,select,textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--fill);border:0;border-radius:11px;padding:10px 12px;min-height:44px}
+input::placeholder,textarea::placeholder{color:#7d7d84}
+textarea{width:100%;resize:none;margin-top:12px}
+select{-webkit-appearance:none;appearance:none;padding-right:32px;color:var(--tint);max-width:62%;text-overflow:ellipsis;
+  background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' fill='none' stroke='%23a1a1a8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l3-3 3 3M3 10l3 3 3-3'/%3E%3C/svg%3E") right 10px center/12px no-repeat}
+.fld select{max-width:none}
+input[type=number]{width:96px;text-align:right;font-family:var(--num);-moz-appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=date],input[type=time]{min-width:0;-webkit-appearance:none;appearance:none}
+.dayhead input[type=date]{background:var(--surface);font-size:14px;min-height:38px;padding:7px 10px;color:var(--ink2);flex:none}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:51px;height:31px;min-height:0;padding:0;border-radius:16px;background:var(--fill2);position:relative;transition:background .2s}
+input[type=checkbox]::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .22s cubic-bezier(.3,1.3,.6,1);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked::after{transform:translateX(20px)}
+.f{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:.5px solid var(--grid);gap:12px;min-height:56px}
+h2+.f,.f:first-child{border-top:0}
+.f .lbl .sub{display:block;font-size:13px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:42px;height:42px;border-radius:12px;border:0;background:var(--fill);color:var(--tint);font-size:21px;padding:0;flex:none}
+.step button:active{background:var(--fill2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2);min-width:0}
+.fld>input,.fld>select{width:100%;text-align:left}
+
+/* 메인 */
+.left{margin:-6px 4px 18px;color:var(--ink2);font-size:16px}
+.pick,.half{display:block;width:100%;text-align:left;color:var(--ink);background:var(--surface);border:0;border-radius:24px;padding:18px 20px;margin:0 0 12px;transition:transform .15s}
+.pick .nm,.half .nm{font-size:15px;font-weight:600;color:var(--ink2);display:flex;justify-content:space-between}
+.pick .bn{font-family:var(--num);font-size:54px;line-height:1.08;font-weight:700;letter-spacing:-2px;display:block;margin-top:4px}
+.bn small{font-size:20px;letter-spacing:-.3px;color:var(--ink2);font-weight:600;margin-left:4px}
+.pick .md{font-size:26px;font-weight:700;letter-spacing:-.7px;display:block;margin:4px 0 14px}
+.nxt{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:.5px solid var(--grid);margin-top:16px;padding-top:13px;font-size:15px}
+.nxt svg{width:18px;height:18px;color:var(--ink2);flex:none}
+.halves{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.half{padding:16px 16px 18px;display:flex;flex-direction:column;min-height:218px}
+.half .fig{margin:8px 0 6px;flex:1}
+.half b{font-size:18px;letter-spacing:-.5px;line-height:1.2}
+.half .sub{margin-top:2px}
+.steps{display:flex;gap:3px;margin-top:11px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--fill2);overflow:hidden}
+.steps i::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--c);border-radius:3px}
+.stack{display:flex;gap:3px;height:14px;border-radius:7px;overflow:hidden;background:var(--fill2);margin-top:14px}
+.stack i{height:100%}
+.stl{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:9px;font-size:14px;color:var(--ink2)}
+.stl i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.stl b{color:var(--ink);font-family:var(--num);font-weight:650;margin-left:4px}
+.d14{display:grid;grid-template-columns:repeat(14,1fr);gap:5px}
+.d14 i{aspect-ratio:1;border-radius:50%;background:var(--fill)}
+.d14 i.g{background:var(--s6)}.d14 i.b{background:none;box-shadow:inset 0 0 0 3px var(--s2)}
+.trk{position:relative;height:10px;border-radius:5px;background:var(--fill2)}
+.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--s3);min-width:10px}
+.trl{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin-top:7px;font-family:var(--num)}
+.gb{display:flex;flex-direction:column;gap:10px}
+.gl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gl b{font-size:17px}
+.bar{display:block;height:10px;border-radius:5px;background:var(--fill2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+
+/* 리프팅: 지금 할 세트 */
+.hero{padding:20px 20px 18px;text-align:center}
+.hero .ht{display:flex;justify-content:space-between;font-size:15px;color:var(--ink2);font-weight:500}
+.hero .ht b{color:var(--ink);font-weight:650}
+.hero .hw{font-family:var(--num);font-size:76px;line-height:1;font-weight:700;letter-spacing:-3.5px;margin:12px 0 2px;font-variant-numeric:tabular-nums}
+.hero .hw small{font-size:26px;letter-spacing:-.5px;color:var(--ink2);margin-left:5px}
+.hero .hr{font-size:22px;font-weight:650;letter-spacing:-.4px}
+.hero .hr .sub{font-weight:400;font-size:15px;margin-left:6px}
+.bb{display:block;width:100%;max-width:216px;height:auto;margin:10px auto 0}
+.hero .pl{font-size:14px;color:var(--ink2);margin:4px 0 14px;font-family:var(--num)}
+.dotsr{display:flex;gap:4px;margin:0 0 4px}
+.dotsr i{flex:1;height:4px;border-radius:2px;background:var(--fill2)}
+.dotsr i.dn{background:var(--accent)}.dotsr i.c{background:#fff}
+.reps3{display:flex;justify-content:center;align-items:center;gap:20px;margin:4px 0 8px}
+.reps3 button{width:54px;height:54px;border-radius:50%;border:0;background:var(--fill);color:var(--tint);font-size:27px;padding:0}
+.reps3 button:active{background:var(--fill2)}
+.reps3 b{font-family:var(--num);font-size:46px;min-width:88px;line-height:1.1;letter-spacing:-1px}
+.reps3 b small{font-size:18px;color:var(--ink2);margin-left:3px;letter-spacing:0}
+.set{display:grid;grid-template-columns:24px 1fr auto 44px;align-items:center;gap:10px;padding:8px 0;border-top:.5px solid var(--grid)}
+.set .n{color:var(--ink2);font-size:14px;font-family:var(--num);text-align:center}
+.set .w{font-size:19px;font-weight:650;font-family:var(--num);letter-spacing:-.4px}
+.set .w small{font-size:13px;font-weight:500;color:var(--ink2);margin-left:1px}
+.set .p{color:var(--ink2);font-size:13px}
+.set.top .n,.set.top .w{color:var(--tint)}
+.set.now{background:var(--wash);margin:0 -10px;padding:8px 10px;border-radius:14px;border-top-color:transparent}
+.set.now+.set{border-top-color:transparent}
+.chk{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--on);font-weight:800;font-size:15px}
+.chk::before{content:"";grid-area:1/1;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--axis);transition:.15s}
+.chk span{grid-area:1/1;z-index:1}
+.set.done .chk::before{background:var(--accent);box-shadow:none}
+.set.done .w{color:var(--ink2);font-weight:500}
+input.reps{width:64px;text-align:center;padding:8px 4px;font-size:16px;min-height:40px}
+details.wu summary{list-style:none;padding:11px 0;font-size:14px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+details.wu summary::-webkit-details-marker{display:none}
+details.wu summary::after{content:"펼치기";color:var(--tint);flex:none}
+details.wu[open] summary::after{content:"접기"}
+.set.wu .w{font-size:16px;font-weight:550;color:var(--ink2)}
+
+/* 통계·차트 */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 12px}
+.stats.s3{grid-template-columns:repeat(3,1fr)}
+.stat{background:var(--surface);border-radius:18px;padding:13px 14px;min-width:0}
+.stat .k{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.stat .k i{width:9px;height:9px;border-radius:3px;flex:none}
+.stat .v{font-size:26px;font-weight:700;font-family:var(--num);letter-spacing:-.8px;margin-top:3px;line-height:1.2}
+.stat .v small{font-size:14px;font-weight:550;color:var(--ink2);margin-left:2px;letter-spacing:0}
+.stat .d{font-size:12.5px;color:var(--ink2)}
+.chart{position:relative;margin-top:14px;min-height:40px}
 .chart svg{display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.chart text.ax{font-size:11px;fill:var(--ink2);font-variant-numeric:tabular-nums}
-.chart text.lb{font-size:12px;font-weight:600;fill:var(--ink)}
-.tip{position:absolute;top:-6px;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:6px 9px;
-  font-size:12px;box-shadow:0 3px 12px rgba(0,0,0,.18);white-space:nowrap;z-index:2;line-height:1.5}
-.tip i,.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2);margin-top:6px}
+.chart text.ax{font-size:11px;fill:var(--ink2);font-family:var(--num)}
+.chart text.lb{font-size:13px;font-weight:650;fill:var(--ink);font-family:var(--num)}
+.tip{position:absolute;top:-6px;pointer-events:none;background:var(--fill2);border-radius:12px;padding:8px 11px;font-size:13px;box-shadow:0 6px 22px rgba(0,0,0,.5);white-space:nowrap;z-index:2;line-height:1.5}
+.tip i,.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2);margin-top:8px}
 .legend b{color:var(--ink);font-weight:600}
-details.tv{margin-top:6px}
-details.tv summary{font-size:12px;color:var(--ink2);cursor:pointer}
-table.dt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin-top:4px}
-table.dt th{color:var(--ink2);font-weight:500}
-table.dt td,table.dt th{padding:4px 3px;border-top:1px solid var(--grid);text-align:right}
+details.tv{margin-top:10px}details.tv summary{font-size:14px;color:var(--tint)}
+table.dt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin-top:8px}
+table.dt th{color:var(--ink2);font-weight:500;font-size:13px}
+table.dt td,table.dt th{padding:9px 3px;border-top:.5px solid var(--grid);text-align:right}
+table.dt tr:first-child th{border-top:0}
 table.dt td:first-child,table.dt th:first-child{text-align:left}
-.ses{border-top:1px solid var(--grid);padding:10px 0}
-.ses:first-of-type{border-top:0}
-.ses .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.ses .h b{font-size:15px}
-.ses .det{margin-top:8px;font-size:13px}
-.ses .det .ln{color:var(--ink2);margin:2px 0}
-.ses .det .ln b{color:var(--ink);font-weight:600}
-.ses .acts{display:flex;gap:8px;margin-top:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2)}
-.fld input{width:100%;text-align:left}
-.warn{border-color:var(--accent);background:var(--wash)}
-.warn p{margin:6px 0 10px}
-.pg{width:100%;border-collapse:collapse;font-size:14px}
-.pg td,.pg th{padding:5px 3px;text-align:center;border-top:1px solid var(--grid)}
-.pg th{font-size:12px;color:var(--ink2);font-weight:500;border-top:0}
-.pg input{width:62px;text-align:center;padding:6px 4px}
-.invgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:10px 0 6px}
-.invgrid .step{gap:4px}
-.invgrid input{width:100%;min-width:0;text-align:center;padding:7px 2px}
-.invgrid .step button{flex:none;width:34px;height:36px}
-.calc-out{font-size:14px;margin-top:8px;line-height:1.6}
-#timer{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--page);
-  border-radius:999px;padding:9px 18px;font-variant-numeric:tabular-nums;font-weight:650;z-index:10;border:0;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-#toast{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;max-width:600px;margin:0 auto;background:var(--ink);color:var(--page);
-  padding:12px 14px;border-radius:12px;z-index:20;font-size:14px;white-space:pre-line;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.ses{border-top:.5px solid var(--grid);padding:12px 0}
+h2+.ses{border-top:0}
+.ses .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;cursor:pointer}
+.ses .h b{font-size:16px;font-weight:600}
+.ses .det{margin-top:10px;font-size:14px}.ses .ln{color:var(--ink2);margin:6px 0}.ses .ln b{color:var(--ink);font-weight:600}
+.ses .acts{margin-top:10px}
+.pg{width:100%;border-collapse:collapse}
+.pg td,.pg th{padding:5px 3px;text-align:center}
+.pg th{font-size:13px;color:var(--ink2);font-weight:500}
+.pg input{width:100%;max-width:72px;text-align:center;padding:8px 4px}
+.calc-out{font-size:16px;margin-top:14px;line-height:1.6}
+.invgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin:14px 0 10px}
+.invgrid .step{gap:4px}.invgrid input{width:100%;min-width:0;text-align:center;padding:8px 2px}.invgrid .step button{width:38px}
+
+/* 플란체·머슬업 */
+.fig{display:block;width:100%;height:auto}
+.bigfig{max-width:270px;margin:6px auto 2px}
+.todo{font-size:30px;font-weight:750;letter-spacing:-1px;text-align:center;margin:4px 0 4px;font-family:var(--num)}
+.cen{text-align:center}
+.ring{display:grid;place-items:center;width:200px;height:200px;margin:18px auto 6px;border:0;background:none;padding:0;position:relative;color:var(--ink);border-radius:50%}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring:active{transform:scale(.97)}
+.ring .t{font-family:var(--num);font-size:30px;font-weight:700;letter-spacing:-.8px;line-height:1.15}
+.ring .t small{display:block;font-size:13px;font-weight:450;color:var(--ink2);letter-spacing:0;margin-top:3px}
+.ring.run .t{font-size:54px;letter-spacing:-2px}
+.slots{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.slots button,.slots span{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;font-family:var(--num);font-weight:700;font-size:16px;padding:0}
+.slots button{background:var(--accent);color:var(--on)}
+.slots span{box-shadow:inset 0 0 0 2px var(--fill2);color:var(--axis)}
+.addset{display:flex;gap:8px;margin-top:14px}
+.addset .step{flex:1;min-width:0}.addset .step input{flex:1;min-width:0;width:0;padding:8px 2px;text-align:center;font-size:20px;font-weight:650}
+.addset .btn{flex:none}
+.aux,.stp{display:flex;width:100%;background:none;border:0;border-top:.5px solid var(--grid);color:var(--ink);text-align:left;align-items:center;gap:14px;padding:11px 0;min-height:56px}
+h2+.aux,.stp:first-child{border-top:0}
+.aux{justify-content:space-between}
+.aux .ck{flex:none;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--axis);display:grid;place-items:center;color:var(--on);font-weight:800;font-size:15px}
+.aux.ok .ck{background:var(--accent);box-shadow:none}.aux.ok{color:var(--ink2)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;padding:20px 0 8px}.ph:first-child{padding-top:0}.ph b{font-size:15px;color:var(--tint)}.ph+.stp{border-top:0}
+.tt{flex:1;min-width:0}.tt b{display:block;font-size:17px;font-weight:600}.tt .sub{display:block}
+.stp .fig{flex:none;width:84px;opacity:.55}.stp.on .fig,.stp.ps .fig{opacity:1}
+.stp .n{flex:none;font-size:13px;font-weight:650;color:var(--ink2);text-align:right}
+.stp.on .n{color:var(--on);background:var(--accent);padding:4px 10px;border-radius:999px}.stp.ps .n{color:var(--good)}
+.card a.yt{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:.5px solid var(--grid);color:var(--ink);text-decoration:none}h2+a.yt{border-top:0!important}.yt:active{opacity:.6}
+.th{position:relative;flex:none;width:112px;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:var(--fill);display:grid;place-items:center}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.th svg{position:relative;width:30px;height:30px;padding:4px;border-radius:50%;background:rgba(0,0,0,.6)}
+.dots{display:flex;justify-content:center;gap:3px;height:6px}.dots i{width:6px;height:6px;border-radius:50%;flex:none}.dots i.sl,.legend i.sl{background:none!important;box-shadow:inset 0 0 0 1.8px var(--bad);border-radius:50%}
+.wk .go{display:flex;align-items:center;gap:2px;color:var(--tint)}.wk .go svg{width:15px;height:15px}
+.wks{display:grid;grid-template-columns:repeat(7,1fr);margin:12px -6px 0;text-align:center}.wks>span{padding:6px 0 7px;border-radius:13px}.wks small{display:block;font-size:12px;color:var(--ink2)}.wks b{display:block;font-family:var(--num);font-size:18px;margin:1px 0 4px}.wks .td{background:var(--fill)}.wks .fu b{color:#6d6d73}
+.cal.all{gap:2px;justify-items:stretch}.ad{border:0;background:none;color:var(--ink);padding:7px 0 6px;min-height:46px;border-radius:12px;font-family:var(--num);font-size:16px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.ad .dots{gap:2px}.ad.fu{color:#6d6d73}.ad.td>span:first-child{color:var(--tint);font-weight:750}.ad.on{background:var(--fill2)}
+.ev{display:flex;gap:12px;padding:12px 0;border-top:.5px solid var(--grid)}h2+.ev{border-top:0}.ev>i{flex:none;width:4px;border-radius:2px}.ev b,.ev span{display:block}.ev b{font-size:16px;font-weight:650;margin-bottom:2px}.ev span{font-size:15px}.ev .sub{font-size:13.5px;margin-top:2px}
+.addv{display:flex;gap:8px;margin:0 0 14px}.addv input{flex:1;min-width:0;background:var(--surface);min-height:48px;border-radius:14px}.addv .btn{flex:none;border-radius:14px}
+.vr{display:flex;align-items:center;border-top:.5px solid var(--grid)}.vr:first-child{border-top:0}.card .vr a.yt{flex:1;min-width:0;border-top:0}.vr .xb{margin-right:-12px}.vr .tt b{font-size:15px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.vp .th{width:100%;border-radius:16px;margin-bottom:14px}.vp .th svg{width:46px;height:46px}
+.vt{display:flex;justify-content:space-between;align-items:center;gap:12px}.vt b{display:block;font-size:19px;letter-spacing:-.4px;margin-top:3px}.vt>svg{width:18px;height:18px;color:var(--ink2);flex:none}.vts{display:flex;gap:6px;flex:none}.vts .th{width:76px}.vts .th svg{display:none}
+a.race{text-decoration:none;margin-bottom:12px}
+.pc{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 14px}.pc b{display:block;font-family:var(--num);font-size:38px;letter-spacing:-1.5px;line-height:1.15}.pc div:first-child b{color:var(--tint)}.pc div .sub:last-child{font-size:13px}
+.lg{display:flex;justify-content:space-between;align-items:center;border-top:.5px solid var(--grid);padding:8px 0}
+h2+.lg{border-top:0}.lg .sub{display:block}.lg .xb{margin-right:-12px}
+
+/* 금연 */
+.huge{font-family:var(--num);font-size:88px;font-weight:700;letter-spacing:-4px;line-height:1;margin:4px 0 10px}
+.huge small{font-size:30px;letter-spacing:-.5px;margin-left:4px;color:var(--ink2)}
+.top0{text-align:center;padding:14px 0 22px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 2px;text-align:center;justify-items:center}
+.cal b{font-size:12px;font-weight:500;color:var(--ink2)}
+.cd{border:0;background:none;color:#6d6d73;border-radius:50%;width:42px;height:42px;font-size:16px;font-family:var(--num);display:grid;place-content:center;line-height:1.05;padding:0}
+.cd small{font-size:10px;font-weight:600}
+.cd.good{background:color-mix(in srgb,var(--s6) 26%,transparent);color:#fff}
+.cd.bad{background:var(--s2);color:#160700;font-weight:700}
+.cd.td{box-shadow:0 0 0 2px var(--page),0 0 0 4px var(--tint)}
+.card .cd.td{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--tint)}
+.tr{display:grid;grid-template-columns:68px 1fr 30px;gap:10px;align-items:center;font-size:15px;padding:6px 0}
+.tr span:last-child{text-align:right;font-family:var(--num)}
+
+/* 떠 있는 것 */
+#timer{position:fixed;top:calc(env(safe-area-inset-top) + 3px);left:50%;transform:translateX(-50%);background:rgba(72,72,76,.86);color:#fff;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  border-radius:999px;padding:7px 18px;font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:650;z-index:10;border:0;font-size:16px;box-shadow:0 8px 28px rgba(0,0,0,.5);white-space:pre}
+#toast{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:14px;right:14px;max-width:420px;margin:0 auto;background:rgba(58,58,60,.92);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:#fff;
+  padding:14px 18px;border-radius:20px;z-index:30;font-size:15px;white-space:pre-line;box-shadow:0 10px 34px rgba(0,0,0,.55);animation:drop .35s cubic-bezier(.2,1.1,.3,1)}
+@keyframes drop{from{transform:translateY(-120%)}}
+#sheet,#ask{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;animation:fade .2s}
+.shin{background:var(--surface);width:100%;max-width:640px;margin:0 auto;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto;animation:up .34s cubic-bezier(.2,.9,.2,1)}
+.shin::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--axis);margin:0 auto 16px}
+@keyframes up{from{transform:translateY(100%)}}
+.shin h2{margin:0 0 14px;font-size:22px;letter-spacing:-.5px}
+#ask{align-items:center;justify-content:center;z-index:40}
+.alert{width:286px;background:rgba(44,44,46,.97);border-radius:22px;overflow:hidden;text-align:center;animation:zoom .22s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes zoom{from{transform:scale(1.12);opacity:0}}
+.alert b{display:block;padding:22px 20px 0;font-size:17px;line-height:1.35}
+.alert p{margin:6px 20px 0;font-size:14px;color:var(--ink2);white-space:pre-line}
+.alert div{display:flex;margin-top:20px;border-top:.5px solid var(--grid)}
+.alert button{flex:1;min-height:48px;background:none;border:0;color:#6db0f5;font-size:17px}
+.alert button+button{border-left:.5px solid var(--grid);font-weight:650}
+.alert button.r{color:var(--bad)}
+.alert button:active{background:var(--fill2)}
+.sub+.f{border-top:0}
+.shin .chips{margin:14px 0 12px}.shin .grid2+.btn{margin-top:18px}
+@media (max-width:350px){.f .step input{width:68px;padding:8px}.f .step button{width:38px}.hero .hw{font-size:64px}.stats.s3 .stat{padding:12px 10px}.stat .v{font-size:22px}.cd{width:36px;height:36px}.seg button{font-size:13px}.chip{padding:9px 13px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header class="top"><h1 id="title">오늘</h1></header>
+<header class="top"><div class="topin"><button id="back" hidden aria-label="목표 고르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><span id="mini" aria-hidden="true"></span></div></header>
+<h1 id="title"></h1>
 <main id="view"></main>
 <button id="timer" hidden></button>
 <div id="toast" hidden></div>
 <input type="file" id="imp" accept=".json,application/json" hidden>
-<nav class="tabs">
-  <button data-tab="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>오늘</button>
-  <button data-tab="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18M5 15l4-5 4 3 6-7"/></svg>기록</button>
-  <button data-tab="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M7 10l5-2 5 2M9 21l3-6 3 6"/></svg>인바디</button>
-  <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>설정</button>
-</nav>
+<div id="sheet" hidden></div>
+<div id="ask" hidden></div>
+<nav class="tabs" hidden></nav>
 <script>
 'use strict';
 /* =========================================================
@@ -158,7 +337,7 @@ table.dt td:first-child,table.dt th:first-child{text-align:left}
    데이터: localStorage (이 기기 안에만 저장)
    ========================================================= */
 const KEY = 'nsuns531.v1';
-const APP_VER = 'v02';
+const APP_VER = 'v14';
 const $ = s => document.querySelector(s);
 const view = $('#view');
 
@@ -182,6 +361,11 @@ const SCH = {
   t2f: [[35,5],[45,5],[55,3],[55,5],[55,7],[55,4],[55,6],[55,8]],
 };
 // 운동: [이름, 기준 TM, 세트표, 티어]
+// 날짜 칩 이름: 운동 이름 / 타겟 부위
+const DAY_NAME = {
+  benchVol: ['벤치 볼륨', '가슴·어깨'], squat: ['스쿼트', '하체'], ohp: ['OHP', '어깨·가슴'],
+  dead: ['데드', '등·하체'], bench: ['벤치 강도', '가슴·삼두'], squat6: ['스쿼트+', '하체+'], dead6: ['데드+', '등·하체+'],
+};
 const DAYS = {
   benchVol: { t: '벤치(볼륨) · OHP',          it: [['벤치프레스','bench','t1v',1],['오버헤드프레스','ohp','t2o',2]], pg: [] },
   squat:    { t: '스쿼트 · 스모 데드',         it: [['스쿼트','squat','t1',1],['스모 데드리프트','deadlift','t2s',2]], pg: ['squat'] },
@@ -192,11 +376,24 @@ const DAYS = {
   dead6:    { t: '데드 · 프론트 스쿼트 (추가)', it: [['데드리프트','deadlift','t1d',1],['프론트 스쿼트','squat','t2f',2]], pg: [] },
 };
 const PLANS = {
-  '4':  { n: '주 4일',              d: ['benchVol','squat','bench','dead'] },
+  '4o': { n: '주 4일 · 어깨 포함',   d: ['bench','squat','ohp','dead'] },
+  '4':  { n: '주 4일 · 벤치 2일 (정석)', d: ['benchVol','squat','bench','dead'] },
   '5':  { n: '주 5일',              d: ['benchVol','squat','ohp','dead','bench'] },
   '6s': { n: '주 6일 · 스쿼트 집중', d: ['benchVol','squat','ohp','dead','bench','squat6'] },
   '6d': { n: '주 6일 · 데드 집중',   d: ['benchVol','squat','ohp','dead','bench','dead6'] },
 };
+// 볼륨: 세트표에서 남길 세트 번호 (원래 번호 유지 → ★ 세트는 항상 3번째 = index 2)
+const VOL = {
+  full: { n: '정석 (T1 9 + T2 8)', t1: null, t2: null },
+  '75': { n: '7+5 (T1 7 + T2 5)',  t1: [0, 1, 2, 3, 4, 6, 8], t2: [0, 1, 2, 3, 4] },
+  '54': { n: '축소 (T1 5 + T2 4)', t1: [0, 1, 2, 4, 8],       t2: [0, 1, 3, 4] },
+};
+function setsOf(it) {
+  const v = VOL[S.settings.vol] || VOL['75'], keep = it.tier === 1 ? v.t1 : v.t2;
+  return SCH[it.s].map((x, i) => [x, i]).filter(([, i]) => !keep || keep.includes(i));
+}
+// 워밍업 (TM 대비 %, 횟수) — 첫 세트보다 가벼운 것만 표시
+const WARM = [[40, 5], [55, 3]];
 function planDays() {
   const p = S.settings.plan;
   return PLANS[p].d.map(k => {
@@ -223,9 +420,20 @@ function defaults() {
   return {
     v: 1,
     settings: { unit: 'kg', inc: 2.5, plan: '5', tmPct: 90, auto: true, plates: true, bar: 20, timer: true, prog: defaultProg('kg'),
-                useInv: true, inv: defaultInv('kg') },
+                useInv: true, inv: defaultInv('kg'),
+                vol: '75', warm: true, dayName: 'lift',
+                dlOn: true, dlFails: 2, dlPct: 10, restDays: 14, restPct: 10 },
     tm: { squat: 0, bench: 0, deadlift: 0, ohp: 0 },
     tmLog: [], sessions: [], inbody: [], current: null, lastDay: -1,
+    dl: {},   // 종목별 { reset: 이 세션id까지는 실패 안 셈, snooze: 이 세션id까지는 다시 안 물음 }
+    restAck: 0, // 이 세션id 뒤의 휴식은 이미 물어봄
+    // 5대 목표
+    goal: { total: 400, end: '2027-12-31' },
+    pr: { squat: 0, bench: 0, deadlift: 0 },
+    sk: { planche: { ver: 2, step: 0, log: [], draft: [], aux: {} }, mu: { step: 0, log: [], draft: [], aux: {} } },
+    runs: [], run: { on: false, race: '2027-10-31', start: '2027-01-04', l0: 3, limit: 150, aim: 140 },
+    smoke: { quit: '2027-01-01', perDay: 0, pack: 4500, slips: [] }, // slips: 피운 것만 {id,t,why,n,memo}
+    vids: [], vcat: ['명상', '스트레칭', '발목', '목'], // 영상 모음 {id: 유튜브 id, n: 제목, c: 분류, t: 넣은 시각}
   };
 }
 function merge(d, s) {
@@ -234,6 +442,18 @@ function merge(d, s) {
   o.tm = { ...d.tm, ...(s.tm || {}) };
   if (!s.settings || !s.settings.inv) o.settings.inv = defaultInv(o.settings.unit);
   for (const k of ['tmLog', 'sessions', 'inbody']) if (!Array.isArray(o[k])) o[k] = [];
+  if (!o.dl || typeof o.dl !== 'object') o.dl = {};
+  for (const k of ['goal', 'pr', 'run', 'smoke']) o[k] = { ...d[k], ...(s[k] || {}) };
+  o.smoke.slips = (o.smoke.slips || []).map((x, i) => typeof x === 'number' ? { id: x + i, t: x, why: '기타', n: 1, memo: '' } : x);
+  o.sk = { planche: { ...d.sk.planche, ...(s.sk?.planche || {}) }, mu: { ...d.sk.mu, ...(s.sk?.mu || {}) } };
+  const pl = s.sk?.planche;
+  if (pl && !pl.ver) {
+    const M = [2, 3, 5, 7, 8, 10], used = pl.step > 0 || pl.log?.length || pl.draft?.length, p = o.sk.planche;
+    p.ver = 2; p.step = used ? M[pl.step || 0] : 0; p.log = (pl.log || []).map(x => ({ ...x, step: M[x.step] })); p.aux = {};
+  }
+  if (!Array.isArray(o.runs)) o.runs = [];
+  o.vids = (Array.isArray(o.vids) ? o.vids : []).filter(x => x && /^[\w-]{11}$/.test(x.id));
+  if (!Array.isArray(o.vcat)) o.vcat = d.vcat;
   return o;
 }
 let S;
@@ -243,7 +463,7 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { toast('저장 실패: 저장 공간이 부족해요. 백업 후 정리하세요.'); }
 }
-const ui = { tab: 'today', day: null, range: '3m', open: {}, showAll: false };
+const ui = { tab: 'home', goal: null, seg: 'lift', runAll: false, mon: null, day: null, range: '3m', open: {}, showAll: false };
 
 /* ---------- 유틸 ---------- */
 const pad2 = n => String(n).padStart(2, '0');
@@ -295,8 +515,10 @@ function invInfo() {
   return `바 ${fmt(S.settings.bar)}${U()} + 원판 → 최대 <b>${fmt(maxLoad())}${U()}</b>` + (o.length > 1 ? `, <b>${fmt(step * 2)}${U()}</b> 단위로 맞출 수 있어요` : ', 원판이 없어요')
     + (gaps.length ? `<br>중간에 못 만드는 구간 있음 (${gaps.slice(0, 4).join(', ')}${U()} 다음)` : '');
 }
-function W(base, pct) {
-  const raw = (S.tm[base] || 0) * pct / 100;
+// 컨디션: 그날만 세트 무게를 낮춤 (TM은 그대로)
+const CONDS = [[100, '좋음'], [95, '보통'], [90, '피곤'], [85, '안 좋음'], [80, '최악']];
+function W(base, pct, cond = 100) {
+  const raw = (S.tm[base] || 0) * pct / 100 * cond / 100;
   return S.settings.useInv ? loadable(raw).w : rnd(raw);
 }
 function plates(w) {
@@ -326,6 +548,14 @@ function toast(msg, ms = 3200) {
   clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, ms);
 }
 $('#toast').onclick = () => $('#toast').hidden = true;
+
+// 앱 알림창: 첫 줄은 제목, 나머지는 설명
+function ask(msg) {
+  const [t, ...r] = msg.split('\n'), el = $('#ask'), red = /지울|삭제|멈출/.test(t);
+  el.innerHTML = `<div class="alert" role="alertdialog" aria-modal="true"><b>${esc(t)}</b>${r.length ? `<p>${esc(r.join('\n'))}</p>` : ''}<div><button data-a="0">취소</button><button data-a="1" class="${red ? 'r' : ''}">확인</button></div></div>`;
+  el.hidden = false;
+  return new Promise(res => { el.onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; el.hidden = true; res(b.dataset.a === '1'); }; });
+}
 
 /* ---------- 휴식 타이머 ---------- */
 let timerStart = 0, timerI = null;
@@ -449,12 +679,6 @@ function rangeChips() {
 }
 
 /* ---------- 렌더 ---------- */
-const TITLES = { today: '오늘 운동', hist: '기록', body: '인바디', set: '설정' };
-function render() {
-  $('#title').textContent = TITLES[ui.tab];
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
-  ({ today: renderToday, hist: renderHist, body: renderBody, set: renderSet })[ui.tab]();
-}
 
 /* ===== 오늘 ===== */
 function nextDay() {
@@ -463,13 +687,97 @@ function nextDay() {
   return ((S.lastDay + 1) % n + n) % n;
 }
 function curFor(i) { return (S.current && S.current.plan === S.settings.plan && S.current.day === i) ? S.current : null; }
-function hasProgress(c) { return c && (Object.values(c.done).some(Boolean) || Object.values(c.reps).some(v => v !== '' && v != null) || (c.memo || '').trim()); }
-function ensureCur() {
+function hasProgress(c) { return c && (Object.values(c.done).some(Boolean) || Object.values(c.reps).some(v => v !== '' && v != null) || (c.memo || '').trim() || (c.cond && c.cond < 100)); }
+async function ensureCur() {
   let c = curFor(ui.day);
   if (c) return c;
-  if (hasProgress(S.current) && !confirm('다른 날 진행 중인 기록이 있어요. 지우고 이 날로 시작할까요?')) return null;
+  if (hasProgress(S.current) && !await ask('다른 날 진행 중인 기록이 있어요. 지우고 이 날로 시작할까요?')) return null;
   c = S.current = { plan: S.settings.plan, day: ui.day, date: $('#sdate')?.value || today(), done: {}, reps: {}, memo: '' };
   return c;
+}
+/* ----- 자동 감량 제안 ----- */
+// 이 운동 기록으로 TM이 결정되는 종목들
+function progLifts(s) {
+  if (s.pgl) return s.pgl;
+  if (/\(추가\)/.test(s.t || '')) return [];
+  const t1 = (s.items || []).find(it => it.tier === 1);
+  if (!t1 || !t1.sets.some(x => x.a && x.r === 1)) return [];
+  return s.plan === '4' && t1.b === 'bench' ? ['bench', 'ohp'] : [t1.b];
+}
+const sesSorted = () => [...S.sessions].sort((a, b) => a.d.localeCompare(b.d) || a.id - b.id);
+// 종목별 최근 연속 실패 (컨디션 조절한 날은 건너뜀)
+function failStreak(l) {
+  const st = S.dl[l] || {}, list = sesSorted().filter(s => s.id > (st.reset || 0) && progLifts(s).includes(l));
+  let n = 0, lastId = 0;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const s = list[i];
+    if (s.cond && s.cond < 100) continue;
+    if (s.top == null) continue;
+    if (s.top <= 1) { n++; if (!lastId) lastId = s.id; } else break;
+  }
+  return { n, lastId };
+}
+function dlSuggestions() {
+  const s = S.settings, out = [];
+  if (!s.dlOn) return out;
+  LK.forEach(l => {
+    if (!(S.tm[l] > 0)) return;
+    const f = failStreak(l), st = S.dl[l] || {};
+    if (f.n >= s.dlFails && f.lastId > (st.snooze || 0)) out.push({ l, n: f.n, lastId: f.lastId, to: rnd(S.tm[l] * (1 - s.dlPct / 100)) });
+  });
+  return out;
+}
+function restSuggestion() {
+  const s = S.settings, list = sesSorted();
+  if (!s.dlOn || !list.length || !(s.restDays > 0)) return null;
+  const last = list[list.length - 1];
+  const days = Math.floor((T(today()) - T(last.d)) / 864e5);
+  if (days < s.restDays || last.id <= (S.restAck || 0)) return null;
+  return { days, lastId: last.id };
+}
+function dlCards() {
+  let h = '';
+  const r = restSuggestion();
+  if (r) {
+    h += `<div class="card warn"><b>${r.days}일 쉬었어요</b><p class="sub">오래 쉬면 근력이 조금 떨어져요. 4종목 TM을 ${S.settings.restPct}% 낮추고 시작할까요?<br>${LK.filter(l => S.tm[l] > 0).map(l => `${LIFTS[l].n} ${fmt(S.tm[l])} → ${fmt(rnd(S.tm[l] * (1 - S.settings.restPct / 100)))}`).join(' · ')}${U()}</p>
+      <div class="row2"><button class="btn sm" data-act="restyes">${S.settings.restPct}% 낮추기</button><button class="btn ghost sm" data-act="restno">그대로 하기</button></div></div>`;
+  }
+  dlSuggestions().forEach(x => {
+    h += `<div class="card warn"><b>${LIFTS[x.l].n} ★ 세트 ${x.n}번 연속 실패</b><p class="sub">0~1회가 ${x.n}번 이어졌어요 (컨디션 조절한 날은 뺌). TM을 ${S.settings.dlPct}% 낮춰서 다시 올라가면 정체를 풀기 쉬워요.<br>${LIFTS[x.l].n} TM ${fmt(S.tm[x.l])} → <b>${fmt(x.to)}${U()}</b></p>
+      <div class="row2"><button class="btn sm" data-act="dlyes" data-l="${x.l}" data-v="${x.lastId}">${S.settings.dlPct}% 낮추기</button><button class="btn ghost sm" data-act="dlno" data-l="${x.l}" data-v="${x.lastId}">한 번 더 해볼게요</button></div></div>`;
+  });
+  return h;
+}
+
+function dayLabel(x, i) {
+  const m = S.settings.dayName;
+  return m === 'num' ? (i + 1) + '일차' : DAY_NAME[x.k][m === 'part' ? 1 : 0];
+}
+// 원판 그림 (한쪽). 색은 시합용 원판 색을 따름
+const PCOL = { kg: { 25: '#d64545', 20: '#2f7de1', 15: '#e0b01c', 10: '#2f9e57', 5: '#e9e9ec', 2.5: '#77777e', 1.25: '#a9a9b0', 0.5: '#c9c9cf' },
+  lb: { 45: '#2f7de1', 35: '#e0b01c', 25: '#2f9e57', 10: '#e9e9ec', 5: '#77777e', 2.5: '#a9a9b0' } };
+function barbell(w) {
+  const c = plates(w).split(' ')[0].split('+').filter(Boolean).map(Number), M = U() === 'lb' ? 45 : 25;
+  let x = 98, g = '';
+  c.forEach(p => {
+    const h = 30 + 78 * Math.pow(p / M, 0.62), wd = 8 + 15 * (p / M), col = PCOL[U()][p] || '#77777e';
+    g += `<rect x="${x}" y="${(60 - h / 2).toFixed(1)}" width="${wd.toFixed(1)}" height="${h.toFixed(1)}" rx="3.5" fill="${col}"/>`;
+    if (wd > 13) g += `<text transform="translate(${(x + wd / 2).toFixed(1)} 60) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="${p === 15 || p === 5 ? '#1a1400' : '#fff'}">${p}</text>`;
+    x += wd + 2;
+  });
+  return `<svg class="bb" viewBox="0 0 ${Math.max(216, x + 22).toFixed(0)} 120" role="img" aria-label="한쪽 ${c.join(', ') || '원판 없음'}"><rect x="0" y="56.5" width="88" height="7" rx="2" fill="#8e8e95"/><rect x="96" y="54" width="${Math.max(120, x - 96 + 22).toFixed(0)}" height="12" rx="3" fill="#6b6b72"/><rect x="86" y="47" width="10" height="26" rx="3" fill="#a9a9b0"/>${g}</svg>`;
+}
+function heroHTML(x, flat, d, cond) {
+  const pl = plates(x.w), n = num(x.rv) ?? x.r;
+  let tm = '';
+  if (x.top) tm = cond < 100 || !S.settings.auto ? 'TM은 그대로' : d.pg.map(l => { const i = incFor(n, LIFTS[l].up); return `${LIFTS[l].n} TM ${i ? `${fmt(S.tm[l])} → ${fmt(rnd(S.tm[l] + i))}` : '유지'}`; }).join(' · ');
+  return `<div class="card hero"><div class="dotsr">${flat.filter(y => y.ii === x.ii).map(y => `<i class="${y.done ? 'dn' : y === x ? 'c' : ''}"></i>`).join('')}</div>
+    <div class="ht" style="margin-top:12px"><b>${x.it.n}</b><span>${x.ni + 1} / ${x.n}세트</span></div>
+    <div class="hw">${fmt(x.w)}<small>${U()}</small></div>
+    <div class="hr">${x.r}회${x.a ? ' 이상' : ''}<span class="sub">${x.top ? '★ 최대한 많이' : x.p + '%'}</span></div>
+    ${barbell(x.w)}<div class="pl">${x.over ? `<span class="down">원판 부족 · 목표 ${fmt(rnd(x.raw))}${U()}</span>` : pl ? '한쪽 ' + pl.replace(/\+/g, ' + ') : '빈 바'}</div>
+    ${x.a ? `<div class="reps3"><button data-gx="rep" data-k="${x.key}" data-v="-1" data-r="${x.r}" aria-label="한 회 빼기">−</button><b>${n}<small>회</small></b><button data-gx="rep" data-k="${x.key}" data-v="1" data-r="${x.r}" aria-label="한 회 더하기">+</button></div>${tm ? `<p class="sub" style="margin:0 0 14px">${tm}</p>` : ''}` : ''}
+    <button class="btn" data-gx="setdone" data-k="${x.key}" data-v="${x.a ? n : ''}">세트 완료</button></div>`;
 }
 function renderToday() {
   const days = planDays();
@@ -479,67 +787,87 @@ function renderToday() {
   if (LK.some(k => !(S.tm[k] > 0))) {
     h += `<div class="card warn"><b>트레이닝 맥스(TM)를 먼저 넣어주세요</b><p class="sub">설정 → 트레이닝 맥스. 1RM만 알면 계산기로 바로 넣을 수 있어요.</p><button class="btn sm" data-act="goto" data-v="set">설정으로 가기</button></div>`;
   }
-  h += `<div class="chips">${days.map((x, i) => `<button class="chip ${i === ui.day ? 'on' : ''}" data-act="day" data-v="${i}">${i + 1}일차${i === nd ? ' ·다음' : ''}</button>`).join('')}</div>`;
-  h += `<div class="dayhead"><div><div class="sub">${PLANS[S.settings.plan].n} · ${ui.day + 1}일차</div><h2>${d.t}</h2></div><input type="date" id="sdate" value="${cur ? cur.date : today()}"></div>`;
+  h += dlCards();
+  h += `<div class="chips">${days.map((x, i) => `<button class="chip ${i === ui.day ? 'on' : ''}" data-act="day" data-v="${i}">${dayLabel(x, i)}${i === nd ? ' · 다음' : ''}</button>`).join('')}</div>`;
+  h += `<div class="dayhead"><div><div class="sub">${PLANS[S.settings.plan].n} · ${ui.day + 1}일차 · ${DAY_NAME[d.k][1]}</div><h2>${d.t}</h2></div><input type="date" id="sdate" value="${cur ? cur.date : today()}"></div>`;
+  const cond = cur && cur.cond ? cur.cond : 100;
+  // 전체 세트를 한 줄로 펴서 '지금 할 세트'를 찾음
+  const flat = d.it.flatMap((it, ii) => setsOf(it).map(([[p, r, a], si], ni, arr) => {
+    const key = ii + '-' + si, raw = (S.tm[it.b] || 0) * p / 100 * cond / 100;
+    return { it, ii, ni, n: arr.length, p, r, a, key, w: W(it.b, p, cond), raw, over: S.settings.useInv && loadable(raw).over,
+      done: !!(cur && cur.done[key]), rv: cur && cur.reps[key] != null ? cur.reps[key] : '', top: it.tier === 1 && a && r === 1 && d.pg.length > 0 };
+  }));
+  anyOver = flat.some(x => x.over);
+  const now = flat.find(x => !x.done), ready = d.it.every(it => S.tm[it.b] > 0);
+  if (ready) h += now ? heroHTML(now, flat, d, cond) : `<div class="card hero"><div class="hr" style="margin:10px 0 4px">모든 세트 끝</div><p class="sub" style="margin:0 0 16px">보조 운동까지 했으면 완료를 누르세요</p><button class="btn" data-act="finish">운동 완료</button></div>`;
+  h += `<div class="card"><div class="ih"><h2>컨디션</h2><span class="sub">${cond < 100 ? '이 날은 TM 유지' : '평소대로'}</span></div>
+    <div class="seg">${CONDS.map(([v, n]) => `<button class="${v === cond ? 'on' : ''}" data-act="cond" data-v="${v}">${n}<small>${v}%</small></button>`).join('')}</div></div>`;
   d.it.forEach((it, ii) => {
-    h += `<div class="card"><div class="ih"><h2>${it.n}<span class="tag">T${it.tier}</span></h2><span class="sub">${LIFTS[it.b].n} TM ${fmt(S.tm[it.b])}${U()}</span></div>`;
-    SCH[it.s].forEach(([p, r, a], si) => {
-      const key = ii + '-' + si, w = W(it.b, p), done = cur && cur.done[key];
-      const rv = cur && cur.reps[key] != null ? cur.reps[key] : '';
-      const top = it.tier === 1 && a && r === 1 && d.pg.length;
-      const raw = (S.tm[it.b] || 0) * p / 100, over = S.settings.useInv && loadable(raw).over;
-      if (over) anyOver = true;
-      const pl = (S.settings.plates && w > 0 ? ' · 한쪽 ' + (plates(w) || '바만') : '')
-        + (over ? ` · <span class="down">⚠ 원판 부족 (목표 ${fmt(rnd(raw))})</span>` : '');
-      h += `<div class="set ${done ? 'done' : ''} ${top ? 'top' : ''}"><span class="n">${top ? '★' : si + 1}</span>`
-        + `<div><div class="w">${fmt(w)}<small>${U()}</small> × ${r}${a ? '+' : ''}</div><div class="p">${p}%${pl}</div></div>`
-        + (a ? `<input class="reps" type="number" inputmode="numeric" min="0" placeholder="${r}+회" data-k="${key}" value="${esc(rv)}" aria-label="AMRAP 횟수">` : '<span></span>')
-        + `<button class="chk" data-act="chk" data-k="${key}" aria-label="세트 완료">${done ? '✓' : ''}</button></div>`;
+    const list = flat.filter(x => x.ii === ii);
+    h += `<div class="card"><div class="ih"><h2>${it.n}<span class="tag">T${it.tier}</span></h2><span class="sub">TM ${fmt(S.tm[it.b])}${U()}</span></div>`;
+    if (it.tier === 1 && S.settings.warm && S.tm[it.b] > 0) {
+      const first = list[0].w, bar = +S.settings.bar || 0;
+      const wu = WARM.map(([p, r]) => [W(it.b, p, cond), r, p]).filter(x => x[0] > bar && x[0] < first);
+      if (bar > 0 && bar < first) wu.unshift([bar, 10, 0]);
+      if (wu.length) h += `<details class="wu"><summary>워밍업 ${wu.map(x => fmt(x[0]) + '×' + x[1]).join(' · ')}</summary>${wu.map(([w, r, p]) => `<div class="set wu"><span class="n"></span><div><div class="w">${fmt(w)}<small>${U()}</small> × ${r}</div><div class="p">${p ? p + '% · 한쪽 ' + (plates(w) || '바만') : '빈 바'}</div></div></div>`).join('')}</details>`;
+    }
+    list.forEach(x => {
+      const pl = (S.settings.plates && x.w > 0 ? ' · 한쪽 ' + (plates(x.w) || '바만') : '') + (x.over ? ` · <span class="down">원판 부족 (목표 ${fmt(rnd(x.raw))})</span>` : '');
+      h += `<div class="set ${x.done ? 'done' : ''} ${x.top ? 'top' : ''} ${x === now ? 'now' : ''}"><span class="n">${x.top ? '★' : x.ni + 1}</span>`
+        + `<div><div class="w">${fmt(x.w)}<small>${U()}</small> × ${x.r}${x.a ? '+' : ''}</div><div class="p">${cond < 100 ? `${x.p}%×${cond}%` : x.p + '%'}${pl}</div></div>`
+        + (x.a ? `<input class="reps" type="number" inputmode="numeric" min="0" placeholder="${x.r}+회" data-k="${x.key}" value="${esc(x.rv)}" aria-label="한 횟수">` : '<span></span>')
+        + `<button class="chk" data-act="chk" data-k="${x.key}" aria-label="${x.ni + 1}세트 완료" aria-pressed="${x.done}"><span>${x.done ? '✓' : ''}</span></button></div>`;
     });
     h += '</div>';
   });
-  if (anyOver) h += `<div class="card warn"><b>⚠ 원판이 모자란 세트가 있어요</b><p class="sub">가진 원판으로 꽂을 수 있는 최대 무게(${fmt(maxLoad())}${U()})로 표시했어요. 설정 → 내 원판에서 장수를 확인하세요.</p></div>`;
-  h += d.pg.length
+  if (anyOver) h += `<div class="card warn"><b>원판이 모자란 세트가 있어요</b><p class="sub">가진 원판으로 꽂을 수 있는 최대 무게(${fmt(maxLoad())}${U()})로 표시했어요. 설정 → 내 원판에서 장수를 확인하세요.</p></div>`;
+  h += cond < 100 && d.pg.length
+    ? `<p class="sub hint">컨디션 ${cond}% 날이라 TM은 바뀌지 않아요.</p>`
+    : d.pg.length
     ? `<p class="sub hint">★ 표시 세트(95% 1+) 횟수로 다음 TM이 정해져요 → ${d.pg.map(k => LIFTS[k].n).join(', ')}${S.settings.auto ? '' : ' (자동 증량 꺼짐)'}</p>`
     : `<p class="sub hint">이 날은 TM이 바뀌지 않아요.</p>`;
   h += `<div class="card"><h2>보조 운동 · 메모</h2><textarea id="memo" rows="3" placeholder="예) 랫풀다운 4×10 50kg / 덤벨컬 3×12">${esc(cur ? cur.memo : '')}</textarea></div>`;
-  h += `<button class="btn" data-act="finish">운동 완료</button>`;
-  if (cur) h += `<button class="btn ghost mt" data-act="reset">이 날 체크 초기화</button>`;
+  if (now || !ready) h += `<button class="btn ghost" data-act="finish">운동 완료</button>`;
+  if (cur) h += `<button class="btn danger mt" data-act="reset">처음부터 다시</button>`;
   view.innerHTML = h;
 }
-function finish() {
+async function finish() {
   const days = planDays(), d = days[ui.day];
   let cur = curFor(ui.day);
   if (!cur || !Object.values(cur.done).some(Boolean)) {
-    if (!confirm('체크한 세트가 없어요. 그래도 완료로 저장할까요?')) return;
+    if (!await ask('체크한 세트가 없어요. 그래도 완료로 저장할까요?')) return;
     cur = cur || { done: {}, reps: {}, memo: $('#memo')?.value || '' };
   }
   const date = $('#sdate').value || today();
   const t1i = d.it.findIndex(x => x.tier === 1);
   const topIdx = SCH[d.it[t1i].s].findIndex(x => x[2] && x[1] === 1);
   const r = topIdx >= 0 ? num(cur.reps[t1i + '-' + topIdx]) : null;
-  if (d.pg.length && S.settings.auto && r == null && !confirm('★ 1+ 세트 횟수가 비어 있어요. TM 변경 없이 저장할까요?')) return;
+  const cond = cur.cond || 100;
+  if (d.pg.length && S.settings.auto && cond === 100 && r == null && !await ask('★ 1+ 세트 횟수가 비어 있어요. TM 변경 없이 저장할까요?')) return;
   const items = d.it.map((it, ii) => ({
     n: it.n, b: it.b, tier: it.tier, tm: S.tm[it.b],
-    sets: SCH[it.s].map(([p, rr, a], si) => {
+    sets: setsOf(it).map(([[p, rr, a], si]) => {
       const k = ii + '-' + si;
-      return { p, r: rr, a: !!a, w: W(it.b, p), done: !!cur.done[k], act: num(cur.reps[k]) };
+      return { p, r: rr, a: !!a, w: W(it.b, p, cond), done: !!cur.done[k], act: num(cur.reps[k]) };
     }),
   }));
   const ch = [];
-  if (S.settings.auto && r != null) d.pg.forEach(l => {
+  if (S.settings.auto && r != null && cond === 100) d.pg.forEach(l => {
     const inc = incFor(r, LIFTS[l].up);
     if (inc > 0) {
       const from = S.tm[l], to = rnd(from + inc);
       S.tm[l] = to; S.tmLog.push({ d: date, l, from, to, why: `${d.t} ★1+ ${r}회` }); ch.push({ l, from, to });
     }
   });
-  S.sessions.push({ id: Date.now(), d: date, plan: S.settings.plan, day: ui.day, t: d.t, items, memo: cur.memo || '', top: r, ch, vol: volOf(items) });
+  S.sessions.push({ id: Date.now(), d: date, plan: S.settings.plan, day: ui.day, t: d.t, items, memo: cur.memo || '', top: r, ch, vol: volOf(items), cond, pgl: d.pg });
   S.lastDay = ui.day; S.current = null; ui.day = null; save();
   let msg = '운동 저장 완료 ✓';
-  if (ch.length) msg += '\n' + ch.map(c => `${LIFTS[c.l].n} TM ${fmt(c.from)} → ${fmt(c.to)}${U()} (+${fmt(c.to - c.from)})`).join('\n');
+  if (cond < 100) msg += `\n컨디션 ${cond}% 날 → TM 유지`;
+  else if (ch.length) msg += '\n' + ch.map(c => `${LIFTS[c.l].n} TM ${fmt(c.from)} → ${fmt(c.to)}${U()} (+${fmt(c.to - c.from)})`).join('\n');
   else if (d.pg.length && r != null) msg += `\n★1+ ${r}회 → TM 유지`;
-  toast(msg, 5000); stopTimer(); render(); window.scrollTo(0, 0);
+  const sug = dlSuggestions();
+  if (sug.length) msg += '\n⚠ ' + sug.map(x => `${LIFTS[x.l].n} ${x.n}번 연속 실패`).join(', ') + ' → 화면 위에서 감량 여부를 골라주세요';
+  toast(msg, 6000); stopTimer(); render(); window.scrollTo(0, 0); anim('fade');
 }
 
 /* ===== 기록 ===== */
@@ -588,7 +916,7 @@ function renderHist() {
     const open = ui.open[s.id];
     h += `<div class="ses"><div class="h" data-act="toggle" data-v="${s.id}"><b>${s.d.slice(5).replace('-', '/')} · ${esc(s.t)}</b><span class="sub">${big(s.vol || 0)}${U()} ${open ? '▲' : '▼'}</span></div>`;
     const chs = (s.ch || []).map(c => `${LIFTS[c.l].n} +${fmt(c.to - c.from)}`).join(', ');
-    h += `<div class="sub">${s.top != null ? '★1+ ' + s.top + '회' : ''}${chs ? ' · TM ' + chs : ''}</div>`;
+    h += `<div class="sub">${s.cond && s.cond < 100 ? '컨디션 ' + s.cond + '% · ' : ''}${s.top != null ? '★1+ ' + s.top + '회' : ''}${chs ? ' · TM ' + chs : ''}</div>`;
     if (open) {
       h += '<div class="det">';
       s.items.forEach(it => {
@@ -670,12 +998,12 @@ function renderBody() {
     lineChart(el, [{ n: '', c: x.c, pts: recs.filter(r => r[x.k] != null && T(r.d) >= cut).map(r => [T(r.d), r[x.k]]) }], { unit: x.u, h: 160, label: x.n });
   });
 }
-function ibSave() {
+async function ibSave() {
   const d = $('#ib-d').value || today();
   const rec = { d, w: num($('#ib-w').value), m: num($('#ib-m').value), f: num($('#ib-f').value), fm: num($('#ib-fm').value) };
   if (rec.w == null && rec.m == null && rec.f == null && rec.fm == null) { toast('값을 하나 이상 입력하세요'); return; }
   const i = S.inbody.findIndex(r => r.d === d);
-  if (i >= 0) { if (!confirm(d + ' 기록이 이미 있어요. 덮어쓸까요?')) return; S.inbody[i] = rec; }
+  if (i >= 0) { if (!await ask(d + ' 기록이 이미 있어요. 덮어쓸까요?')) return; S.inbody[i] = rec; }
   else S.inbody.push(rec);
   save(); toast('인바디 기록 저장 ✓'); render();
 }
@@ -685,7 +1013,10 @@ function renderSet() {
   const s = S.settings;
   const opt = (arr, v) => arr.map(([k, n]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${n}</option>`).join('');
   let h = `<div class="card"><h2>프로그램</h2>
-    <div class="f"><span class="lbl">주 운동 일수</span><select data-s="plan">${opt(Object.entries(PLANS).map(([k, p]) => [k, p.n]), s.plan)}</select></div>
+    <div class="f"><span class="lbl">주 운동 일수</span><select data-s="plan">${opt(['4o', '4', '5', '6s', '6d'].map(k => [k, PLANS[k].n]), s.plan)}</select></div>
+    <div class="f"><span class="lbl">볼륨 (세트 수)<span class="sub">★ 세트·증량 규칙은 그대로</span></span><select data-s="vol">${opt(Object.entries(VOL).map(([k, v]) => [k, v.n]), s.vol)}</select></div>
+    <div class="f"><span class="lbl">워밍업 세트 표시<span class="sub">T1 앞에 빈 바·40%·55% (기록·볼륨엔 안 들어감)</span></span><input type="checkbox" data-s="warm" ${s.warm ? 'checked' : ''}></div>
+    <div class="f"><span class="lbl">날짜 버튼 이름</span><select data-s="dayName">${opt([['lift','운동 이름 (스쿼트)'],['part','타겟 부위 (하체)'],['num','일차 (2일차)']], s.dayName)}</select></div>
     <div class="f"><span class="lbl">단위</span><select data-s="unit">${opt([['kg','kg'],['lb','lb']], s.unit)}</select></div>
     <div class="f"><span class="lbl">TM 반올림 단위<span class="sub">TM·계산기 기준 (세트 무게는 내 원판 기준)</span></span><select data-s="inc">${opt([[0.5,'0.5'],[1,'1'],[1.25,'1.25'],[2.5,'2.5'],[5,'5']], s.inc)}</select></div>
     <div class="f"><span class="lbl">TM = 1RM의<span class="sub">기본 90%</span></span><span class="step"><input type="number" inputmode="decimal" data-s="tmPct" value="${s.tmPct}" style="width:70px">%</span></div>
@@ -702,11 +1033,18 @@ function renderSet() {
       <label class="fld">횟수<input type="number" inputmode="numeric" id="cr" placeholder="5"></label>
     </div>
     <div class="calc-out" id="cout"><span class="sub">무게와 횟수를 넣으면 1RM과 TM을 계산해요</span></div></div>`;
+  h += `<div class="card"><h2>자동 감량 제안</h2><div class="sub">조건이 되면 오늘 화면 위에 "TM을 낮출까요?" 카드가 떠요. 버튼 하나로 적용</div>
+    <div class="f"><span class="lbl">감량 제안 켜기</span><input type="checkbox" data-s="dlOn" ${s.dlOn ? 'checked' : ''}></div>
+    <div class="f"><span class="lbl">★ 세트 연속 실패 (0~1회)<span class="sub">컨디션 조절한 날은 안 셈</span></span><span class="step"><input type="number" inputmode="numeric" data-s="dlFails" value="${s.dlFails}" style="width:60px">번</span></div>
+    <div class="f"><span class="lbl">실패 시 TM 낮추기</span><span class="step"><input type="number" inputmode="decimal" data-s="dlPct" value="${s.dlPct}" style="width:60px">%</span></div>
+    <div class="f"><span class="lbl">운동 안 한 날이</span><span class="step"><input type="number" inputmode="numeric" data-s="restDays" value="${s.restDays}" style="width:60px">일 이상</span></div>
+    <div class="f"><span class="lbl">쉰 뒤 TM 낮추기 (4종목)</span><span class="step"><input type="number" inputmode="decimal" data-s="restPct" value="${s.restPct}" style="width:60px">%</span></div>
+  </div>`;
   h += `<div class="card"><h2>자동 증량 규칙</h2><div class="sub">★ 1+ 세트(95%) 횟수 → 다음 TM 증가량 (${U()})</div>
     <div class="f"><span class="lbl">운동 완료 시 TM 자동 증량</span><input type="checkbox" data-s="auto" ${s.auto ? 'checked' : ''}></div>
     <table class="pg"><tr><th>횟수 이상</th><th>이하</th><th>상체 +</th><th>하체 +</th></tr>
     ${s.prog.map((r, i) => `<tr><td><input type="number" inputmode="numeric" data-pg="${i}.min" value="${r.min}"></td><td><input type="number" inputmode="numeric" data-pg="${i}.max" value="${r.max}"></td><td><input type="number" inputmode="decimal" data-pg="${i}.up" value="${r.up}"></td><td><input type="number" inputmode="decimal" data-pg="${i}.lo" value="${r.lo}"></td></tr>`).join('')}
-    </table><p class="sub">상체: 벤치·OHP / 하체: 스쿼트·데드. 주 4일은 OHP가 벤치 결과를 따라 올라요.</p>
+    </table><p class="sub">상체: 벤치·OHP / 하체: 스쿼트·데드. 주 4일(벤치 2일)은 OHP가 벤치 결과를 따라 올라요.</p>
     <button class="btn ghost sm" data-act="progreset">기본값으로</button></div>`;
   h += `<div class="card"><h2>내 원판</h2><div class="sub">가진 원판 개수(총 장수)를 넣으면, 실제로 꽂을 수 있는 무게로만 세트 무게를 맞춰요</div>
     <div class="f"><span class="lbl">원판 기준으로 무게 맞추기<span class="sub">끄면 위 반올림 단위로만 계산</span></span><input type="checkbox" data-s="useInv" ${s.useInv ? 'checked' : ''}></div>
@@ -719,11 +1057,15 @@ function renderSet() {
     <div class="f"><span class="lbl">원판 조합 표시 (한쪽)</span><input type="checkbox" data-s="plates" ${s.plates ? 'checked' : ''}></div>
     <div class="f"><span class="lbl">세트 체크 시 휴식 타이머</span><input type="checkbox" data-s="timer" ${s.timer ? 'checked' : ''}></div>
   </div>`;
+  view.innerHTML = h;
+}
+function renderData() {
+  let h = '';
   h += `<div class="card"><h2>데이터</h2><p class="sub">기록은 이 아이폰 안에만 저장돼요. 가끔 백업 파일을 만들어 두세요 (파일 앱·iCloud 저장 가능).</p>
     <button class="btn" data-act="export">백업 파일 만들기</button>
     <button class="btn ghost mt" data-act="import">백업 파일 불러오기</button>
     <button class="btn danger mt" data-act="wipe">모든 기록 지우기</button></div>`;
-  h += `<div class="card"><h2>아이폰에 설치</h2><p class="sub">Safari에서 이 페이지 열기 → 아래 공유 버튼 → <b>홈 화면에 추가</b>. 이후 아이콘으로 열면 전체 화면·오프라인으로 동작해요.</p><p class="sub">nSuns 5/3/1 LP · ${APP_VER}</p></div>`;
+  h += `<div class="card"><h2>아이폰에 설치</h2><p class="sub">Safari에서 이 페이지 열기 → 아래 공유 버튼 → <b>홈 화면에 추가</b>. 이후 아이콘으로 열면 전체 화면·오프라인으로 동작해요.</p><p class="sub">5대 목표 · nSuns 5/3/1 · ${APP_VER}</p></div>`;
   view.innerHTML = h;
 }
 function setTM(l, v, why) {
@@ -738,9 +1080,9 @@ function calcOut() {
   const one = e1rm(w, r), tm = rnd(one * S.settings.tmPct / 100);
   $('#cout').innerHTML = `추정 1RM <b>${fmt(one, 1)}${U()}</b> → TM(${S.settings.tmPct}%) <b>${fmt(tm)}${U()}</b>${r > 10 ? '<br><span class="sub">10회 넘으면 오차가 커요</span>' : ''}<br><button class="btn sm mt" data-act="calcapply" data-l="${l}" data-v="${tm}">${LIFTS[l].n} TM으로 적용</button>`;
 }
-function convertUnit(to) {
+async function convertUnit(to) {
   const from = S.settings.unit; if (to === from) return;
-  if (!confirm(`단위를 ${to}로 바꿀까요?\n저장된 TM·운동 기록 무게가 모두 ${to}로 변환되고, 반올림·바 무게·증량 규칙은 ${to} 기본값으로 바뀌어요.`)) { render(); return; }
+  if (!await ask(`단위를 ${to}로 바꿀까요?\n저장된 TM·운동 기록 무게가 모두 ${to}로 변환되고, 반올림·바 무게·증량 규칙은 ${to} 기본값으로 바뀌어요.`)) { render(); return; }
   const f = to === 'lb' ? 2.20462 : 1 / 2.20462, c = x => +(x * f).toFixed(1);
   const s = S.settings; s.unit = to; s.inc = to === 'kg' ? 2.5 : 5; s.bar = to === 'kg' ? 20 : 45; s.prog = defaultProg(to); s.inv = defaultInv(to);
   LK.forEach(l => S.tm[l] = rnd(S.tm[l] * f));
@@ -766,17 +1108,647 @@ $('#imp').addEventListener('change', async e => {
   try {
     const o = JSON.parse(await f.text());
     if (!o || !o.settings || !o.tm) throw new Error('형식 오류');
-    if (!confirm(`백업을 불러올까요?\n운동 ${(o.sessions || []).length}회 · 인바디 ${(o.inbody || []).length}건\n지금 기록은 백업 내용으로 바뀌어요.`)) return;
+    if (!await ask(`백업을 불러올까요?\n운동 ${(o.sessions || []).length}회 · 인바디 ${(o.inbody || []).length}건\n지금 기록은 백업 내용으로 바뀌어요.`)) return;
     S = merge(defaults(), o); save(); ui.day = null; toast('불러오기 완료 ✓'); render();
   } catch (err) { toast('불러오기 실패: 올바른 백업 파일이 아니에요'); }
+});
+
+/* =========================================================
+   5대 목표: 3대 400 · 스트래들 플란체 · 하프마라톤 · 머슬업 · 금연
+   ========================================================= */
+const DAY = 864e5;
+const HALF = 21.1;
+const DOW = '월화수목금토일';
+const dowOf = d => (new Date(T(d)).getDay() + 6) % 7;      // 0 = 월
+const addDays = (d, n) => { const x = new Date(T(d)); x.setDate(x.getDate() + n); return ymd(x); };
+const daysBetween = (a, b) => Math.round((T(b) - T(a)) / DAY);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const half = x => Math.round(x * 2) / 2;
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+
+const GOALS = {
+  total:   { n: '3대 400',          c: '--s1' },
+  planche: { n: '스트래들 플란체',   c: '--s2' },
+  run:     { n: '하프마라톤 완주',   c: '--s3' },
+  mu:      { n: '머슬업',           c: '--s4' },
+  smoke:   { n: '금연',             c: '--s6' },
+};
+const GK = Object.keys(GOALS);
+
+/* ---------- 3대 합계 ---------- */
+const BIG3 = ['squat', 'bench', 'deadlift'];
+const toKg = v => U() === 'lb' ? v / 2.20462 : v;
+// ★ 세트로 구한 날짜별 추정 1RM
+function starE1(l) {
+  const by = {};
+  S.sessions.forEach(se => se.items.forEach(it => {
+    if (it.tier !== 1 || it.b !== l) return;
+    it.sets.forEach(x => { if (x.a && x.r === 1 && x.act > 0) by[se.d] = Math.max(by[se.d] || 0, e1rm(x.w, x.act)); });
+  }));
+  return Object.entries(by).sort((a, b) => a[0].localeCompare(b[0]));
+}
+function lift1RM(l) {
+  const s = starE1(l);
+  if (s.length) return { v: toKg(s[s.length - 1][1]), src: '★ 세트' };
+  if (S.tm[l] > 0) return { v: toKg(S.tm[l] / (S.settings.tmPct / 100)), src: 'TM' };
+  return { v: 0, src: '' };
+}
+const totalNow = () => BIG3.reduce((a, l) => a + lift1RM(l).v, 0);
+const prTotal = () => BIG3.every(l => S.pr[l] > 0) ? BIG3.reduce((a, l) => a + S.pr[l], 0) : 0;
+function totalSeries() {
+  const cur = {}, by = {};
+  BIG3.flatMap(l => starE1(l).map(([d, v]) => [d, l, v])).sort((a, b) => a[0].localeCompare(b[0]))
+    .forEach(([d, l, v]) => { cur[l] = toKg(v); if (BIG3.every(x => cur[x])) by[d] = +BIG3.reduce((a, x) => a + cur[x], 0).toFixed(1); });
+  return Object.entries(by).map(([d, v]) => [T(d), v]);
+}
+// 최근 12주 추세로 달성일 예측 (3주·4점 이상 있어야 계산)
+function totalForecast() {
+  const p = totalSeries().filter(x => x[0] >= Date.now() - 84 * DAY);
+  if (p.length < 4 || p[p.length - 1][0] - p[0][0] < 21 * DAY) return null;
+  const n = p.length, x0 = p[0][0], xs = p.map(q => (q[0] - x0) / DAY), ys = p.map(q => q[1]);
+  const mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+  const slope = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+  const left = S.goal.total - ys[n - 1];
+  return { perMonth: slope * 30.4, date: slope > 0.01 && left > 0 ? Date.now() + left / slope * DAY : null };
+}
+
+/* ---------- 달리기 ---------- */
+const runKm = r => r.km;
+const longest = () => Math.max(0, ...S.runs.map(runKm));
+const pace = r => { if (!r.sec || !r.km) return ''; const s = Math.round(r.sec / r.km); return Math.floor(s / 60) + "'" + pad2(s % 60) + '"'; };
+const hms = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + '시간 ' : '') + m + '분'; };
+const PEAK = 18;
+function runWeeks() {
+  const s = weekStart(T(S.run.start)), n = Math.round((weekStart(T(S.run.race)) - s) / (7 * DAY)) + 1;
+  const out = [], peak = Math.max(0, n - 3), l0 = S.run.l0;
+  const step = peak > 0 ? (PEAK - l0) / peak : 0;
+  for (let i = 0; i < n; i++) {
+    const d = new Date(s); d.setDate(d.getDate() + i * 7);
+    let long = l0 + step * i, tag = '';
+    if (i === n - 1) { long = HALF; tag = '대회'; }
+    else if (i === n - 2) { long = Math.min(long, PEAK) * 0.6; tag = '줄이기'; }
+    else if (i === peak) tag = '최장';
+    else if ((i + 1) % 4 === 0 && i !== peak - 1) { long *= 0.75; tag = '회복'; }
+    out.push({ w: ymd(d), long: i === n - 1 ? HALF : half(long), easy: half(clamp(long * 0.5, 3, 8)), tag });
+  }
+  if (out.length) out[out.length - 1].easy = 3;
+  return { list: out, step };
+}
+function runPlanFor(d) {
+  if (d === S.run.race) return { type: 'race', km: HALF, tag: '대회' };
+  const { list } = runWeeks();
+  if (!list.length) return null;
+  if (d > S.run.race) return { long: 8, easy: 5, tag: '유지' };
+  const i = Math.floor(daysBetween(list[0].w, d) / 7);
+  return list[clamp(i, 0, list.length - 1)];
+}
+// 실제로 뛴 거리보다 갑자기 늘지 않게 막음 (최근 4주 최장 거리의 115% + 0.5km)
+function runTarget(d, type) {
+  const p = runPlanFor(d);
+  if (!p) return { km: 3, cut: false, tag: '' };
+  if (p.type === 'race') return { km: HALF, cut: false, tag: '대회' };
+  if (type === 'R') return { km: p.easy, cut: false, tag: p.tag };
+  if (p.tag === '대회') return { km: 3, cut: false, tag: '대회 주' };
+  const rec = S.runs.filter(r => r.d < d && r.d >= addDays(d, -28)).map(runKm);
+  const cap = rec.length ? Math.max(S.run.l0, half(Math.max(...rec) * 1.15 + 0.5)) : S.run.l0;
+  return { km: Math.min(p.long, cap), cut: cap < p.long, tag: p.tag, plan: p.long };
+}
+// 최근 60일 5km 이상 기록으로 하프 기록 예측 (Riegel 공식)
+function halfForecast() {
+  const c = S.runs.filter(r => r.km >= 5 && r.sec > 0 && T(r.d) >= Date.now() - 60 * DAY).map(r => r.sec * (HALF / r.km) ** 1.06);
+  return c.length ? Math.min(...c) : null;
+}
+
+function renderTotal() {
+  const t = totalNow(), G = S.goal.total, f = totalForecast();
+  const mon = Math.max(0.1, daysBetween(today(), S.goal.end) / 30.4), ready = BIG3.every(l => lift1RM(l).v > 0);
+  let h = `<div class="card"><span class="bn" style="font-family:var(--num);font-size:54px;font-weight:700;letter-spacing:-2px;line-height:1.1">${fmt(t, 0)}<small>/ ${G}kg</small></span>${stackHTML()}</div>`;
+  if (ready) {
+    const need = (G - t) / mon;
+    h += `<div class="card"><h2>${t >= G ? '추정치로는 이미 넘었어요' : `${fmt(G - t, 0)}kg 남음`}</h2><p class="sub" style="margin:6px 0 0">${t >= G ? '컨디션 좋은 날 실제로 들어 보고 아래에 적어 주세요.' : `연말까지 매달 <b>+${fmt(need, 1)}kg</b> 필요 (3종목 합계)`}<br>${f ? `최근 추세: 매달 ${f.perMonth >= 0 ? '+' : ''}${fmt(f.perMonth, 1)}kg${f.date ? ` → <b>${fullDate(f.date)}</b> 예상` : ''}` : '3주 이상 기록이 쌓이면 달성 예상일이 나와요.'}</p></div>`;
+  }
+  h += `<div class="card"><h2>3대 합계 (추정)</h2><div class="sub">★ 세트로 계산한 스쿼트+벤치+데드 1RM (kg)</div><div class="chart" id="g-tot"></div></div>`;
+  h += `<div class="card"><h2>실측 1RM</h2><div class="sub">직접 들어 본 최고 무게(kg). 합계가 ${G}을 넘으면 목표 달성</div>${BIG3.map(l => `<div class="f"><span class="lbl">${LIFTS[l].n}</span><input type="number" inputmode="decimal" data-pr="${l}" value="${S.pr[l] || ''}" placeholder="-"></div>`).join('')}<p class="sub" id="prsum">합계 ${prTotal() ? fmt(prTotal(), 1) + 'kg' : '-'}</p></div>`;
+  view.innerHTML = h;
+  lineChart($('#g-tot'), [{ n: '', c: '--s1', pts: totalSeries() }], { unit: 'kg', label: '3대 합계', empty: '스쿼트·벤치·데드의 ★ 세트를 한 번씩 하면 표시돼요' });
+}
+
+// 컷오프·목표 시간 → 페이스와 구간 통과 시각. 내림이라 이 페이스면 시간 안에 들어옴
+const HALF_KM = 21.0975;
+const mmss = s => Math.floor(s / 60) + "'" + pad2(Math.floor(s % 60)) + '"';
+const hm = m => Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + m % 60 + '분' : '');
+const clock = s => { s = Math.floor(s); return Math.floor(s / 3600) + ':' + pad2(Math.floor(s / 60) % 60) + ':' + pad2(s % 60); };
+function paceCard() {
+  const L = +S.run.limit || 150, G = Math.min(+S.run.aim || 140, L), f = halfForecast(), cut = L * 60 / HALF_KM, aim = G * 60 / HALF_KM;
+  const o = (a, v) => a.map(m => `<option value="${m}" ${m === v ? 'selected' : ''}>${hm(m)}</option>`).join('');
+  const d = f ? L * 60 - f : 0;
+  return `<div class="card"><h2>완주 페이스</h2>
+    <div class="pc"><div><span class="sub">목표</span><b>${mmss(aim)}</b><span class="sub">/km</span></div><div><span class="sub">컷오프</span><b>${mmss(cut)}</b><span class="sub">/km</span></div></div>
+    ${f ? `<p class="${d >= 0 ? 'up' : 'down'}" style="margin:0 0 10px;font-weight:600">지금 예상 ${hms(f)} · 컷오프보다 ${Math.max(1, Math.round(Math.abs(d) / 60))}분 ${d >= 0 ? '빠름' : '느림'}</p>` : ''}
+    <table class="dt"><tr><th>통과 시각</th><th>목표</th><th>컷오프</th></tr>${[5, 10, 15, 20, HALF_KM].map(k => `<tr><td>${k === HALF_KM ? '도착' : k + 'km'}</td><td>${k === HALF_KM ? clock(G * 60) : clock(aim * k)}</td><td>${k === HALF_KM ? clock(L * 60) : clock(cut * k)}</td></tr>`).join('')}</table>
+    <div class="f"><span class="lbl">목표 시간</span><select data-gs="run.aim">${o([110, 120, 130, 135, 140, 145, 150, 160, 170, 180].filter(m => m <= L), G)}</select></div>
+    <div class="f"><span class="lbl">대회 제한시간<span class="sub">대회 요강에서 확인</span></span><select data-gs="run.limit">${o([120, 130, 140, 150, 160, 170, 180], L)}</select></div></div>
+    <a class="btn ghost race" href="https://marathongo.co.kr/raceSchedule/domestic" target="_blank" rel="noopener">마라톤 대회 일정 보기</a>`;
+}
+function renderRun() {
+  const d = today(), dl = daysBetween(d, S.run.race);
+  if (!S.run.on) {
+    view.innerHTML = `<div class="card"><h2>아직 시작 전</h2><p class="sub" style="margin:6px 0 12px">아래를 맞추고 시작하세요. 시작한 주부터 대회 날까지 매주 뛸 거리를 짜 줘요.</p>
+      <div class="f"><span class="lbl">대회 날짜</span><input type="date" data-gs="run.race" value="${S.run.race}"></div>
+      <div class="f"><span class="lbl">지금 쉬지 않고 뛰는 거리</span><span class="step"><input type="number" inputmode="decimal" data-gs="run.l0" value="${S.run.l0}" style="width:70px">km</span></div>
+      <p class="sub">대회 16주 전은 <b>${addDays(S.run.race, -112).replace(/-/g, '.')}</b>이에요. 늦어도 이때는 시작하세요.</p>
+      <button class="btn" data-gx="runon">달리기 훈련 시작</button></div>` + paceCard();
+    return;
+  }
+  // 주말에는 긴 달리기, 평일에는 쉬운 달리기 거리를 추천
+  const wantX = d === S.run.race || dowOf(d) >= 5;
+  const t = runTarget(d, wantX ? 'X' : 'R'), { list, step } = runWeeks(), f = halfForecast();
+  let h = `<div class="card">${goalBar('run')}</div>`;
+  h += `<div class="stats"><div class="stat"><div class="k">대회까지</div><div class="v">${dl >= 0 ? dl : '-'}<small>일</small></div><div class="d">${S.run.race.replace(/-/g, '.')}</div></div>
+    <div class="stat"><div class="k">하프 예상 기록</div><div class="v" style="font-size:18px">${f ? hms(f) : '-'}</div><div class="d">${f ? '최근 5km 이상 기록 기준' : '5km 이상 뛰면 나와요'}</div></div></div>`;
+  if (step > 1) h += `<div class="card warn"><b>대회까지 시간이 짧아요</b><p class="sub" style="margin:4px 0 0">매주 ${fmt(step, 1)}km씩 늘려야 해서 부상 위험이 커요. 대회를 뒤로 미루거나 10km 대회를 먼저 추천해요.</p></div>`;
+  h += `<div class="card"><h2>달리기 기록</h2><div class="sub">${t.cut ? `계획은 ${fmt(t.plan, 1)}km지만 최근에 뛴 거리에 맞춰 <b>${fmt(t.km, 1)}km</b>까지만` : `추천 ${fmt(t.km, 1)}km · 옆 사람과 대화할 수 있는 속도`}</div>
+    <div class="grid2 mt"><label class="fld">날짜<input type="date" id="rd" value="${d}"></label><label class="fld">거리 (km)<input type="number" inputmode="decimal" step="0.1" id="rk" placeholder="${fmt(t.km, 1)}"></label>
+    <label class="fld">시간 (분)<input type="number" inputmode="numeric" id="rm" placeholder="30"></label><label class="fld">초<input type="number" inputmode="numeric" id="rs" placeholder="00"></label></div><p class="sub" id="rp" style="margin:10px 0 0" hidden></p>
+    <button class="btn mt" data-gx="runsave">저장</button></div>`;
+  h += paceCard();
+  h += `<div class="card"><h2>주간 거리</h2><div class="chart" id="g-run"></div></div>`;
+  const wk0 = ymd(new Date(weekStart(Date.now()))), from = Math.max(0, list.findIndex(w => w.w >= wk0));
+  const rows = (ui.runAll ? list : list.slice(from, from + 8)).map(w => [(w.w === wk0 ? '▶ ' : '') + w.w.slice(5).replace('-', '/'), w.easy + 'km', w.long + 'km', w.tag || '']);
+  h += `<div class="card"><h2>훈련 계획</h2><div class="sub">일주일에 쉬운 달리기 2번 + 주말 긴 달리기 1번. 4주마다 거리를 줄여 회복하고, 대회 2주 전에 가장 길게 뛰어요</div><table class="dt"><tr><th>주 시작</th><th>쉬운 달리기</th><th>긴 달리기</th><th></th></tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>
+    <button class="btn ghost sm mt" data-gx="runall">${ui.runAll ? '앞으로 8주만' : `전체 ${list.length}주 보기`}</button></div>`;
+  h += `<div class="card"><h2>대회 설정</h2><div class="f"><span class="lbl">대회 날짜</span><input type="date" data-gs="run.race" value="${S.run.race}"></div>
+    <div class="f"><span class="lbl">훈련 시작</span><input type="date" data-gs="run.start" value="${S.run.start}"></div>
+    <div class="f"><span class="lbl">지금 쉬지 않고 뛰는 거리</span><span class="step"><input type="number" inputmode="decimal" data-gs="run.l0" value="${S.run.l0}" style="width:70px">km</span></div><button class="btn ghost sm mt" data-gx="runoff">훈련 멈추기</button></div>`;
+  const log = S.runs.slice().sort((a, b) => b.d.localeCompare(a.d) || b.id - a.id).slice(0, 20);
+  if (log.length) h += `<div class="card"><h2>최근 달리기</h2>${log.map(r => `<div class="lg"><span><b>${r.d.slice(5).replace('-', '/')}</b> ${fmt(r.km, 2)}km<span class="sub">${r.sec ? hms(r.sec) + ' · ' + pace(r) + '/km' : ''}</span></span><button class="xb" data-gx="rundel" data-v="${r.id}" aria-label="삭제">✕</button></div>`).join('')}</div>`;
+  view.innerHTML = h;
+  const by = {};
+  S.runs.forEach(r => { const w = weekStart(T(r.d)); by[w] = (by[w] || 0) + r.km; });
+  barChart($('#g-run'), Object.keys(by).map(Number).sort((a, b) => a - b).slice(-16).map(w => [md(w), by[w], md(w) + ' 주']), { unit: 'km', c: '--s3', label: '주간 거리' });
+}
+
+/* ---------- 플란체·머슬업 커리큘럼 ---------- */
+// goal: 한 세트 목표(초/회), need: 같은 날 목표를 채워야 하는 세트 수, aux: 보조 운동
+const SKILL = {
+  planche: {
+    u: '초', freq: '주 2~3회, 하루 이상 쉬고', warm: [['eKDnKKltnEI', '손목·어깨 풀기', '7분 · 따라 하기'], ['oXwPrej0udU', '견갑골 푸시업', '1분 · 자세 설명']], low: '한계 2초 전까지',
+    steps: [
+      { n: '푸시업 기초', goal: 20, need: 3, u: '회', low: '한계 2회 전까지', ph: '기초', cue: '가슴이 바닥에 닿을 때까지 내려가고, 다 올라오면 등을 둥글게 밀기', aux: ['딥스 3 × 8회 (안 되면 의자 딥스)', '할로우 바디 3 × 20초', '손바닥 짚고 앞뒤로 기울이기 2 × 15회'] },
+      { n: '얕은 플란체 린', goal: 20, need: 3, cue: '푸시업 자세에서 어깨를 손보다 주먹 하나만큼 앞으로. 팔꿈치는 완전히 펴기', aux: ['푸시업 3 × 12회', '할로우 바디 3 × 30초', '파이크 푸시업 3 × 6회'] },
+      { n: '깊은 플란체 린', goal: 30, need: 3, cue: '어깨를 손보다 한 뼘 앞으로. 등은 둥글게 밀고 엉덩이는 처지지 않게', aux: ['슈도 플란체 푸시업 3 × 8회', '파이크 푸시업 3 × 8회', '할로우 바디 3 × 30초'] },
+      { n: '프로그 스탠드', goal: 30, need: 3, cue: '무릎을 팔 바깥에 대고 균형 잡기. 점점 팔꿈치를 펴기', aux: ['깊은 플란체 린 3 × 20초', '슈도 플란체 푸시업 3 × 8회', 'L싯 3 × 10초'] },
+      { n: '한 발 턱', goal: 10, need: 3, ph: '턱', cue: '턱 자세에서 한 발끝만 바닥에 살짝. 반대쪽도 번갈아 하기', aux: ['깊은 플란체 린 3 × 30초', '슈도 플란체 푸시업 4 × 8회', 'L싯 3 × 10초'] },
+      { n: '턱 플란체', goal: 10, need: 3, cue: '무릎을 가슴에 붙이고 엉덩이를 어깨 높이로. 팔꿈치는 펴기', aux: ['깊은 플란체 린 3 × 30초', '슈도 플란체 푸시업 4 × 8회', 'L싯 3 × 15초'] },
+      { n: '반만 편 턱', goal: 8, need: 3, ph: '어드밴스드 턱', cue: '턱에서 무릎을 가슴에서 조금 떼고 등을 펴기 시작. 엉덩이 높이는 그대로', aux: ['턱 플란체 3 × 10초', '턱 플란체 푸시업 3 × 3회', '다리 벌려 앞으로 숙이기 3 × 45초'] },
+      { n: '어드밴스드 턱', goal: 10, need: 3, cue: '등을 펴고 허벅지를 바닥과 수직으로. 엉덩이가 처지지 않게', aux: ['턱 플란체 3 × 15초', '턱 플란체 푸시업 3 × 5회', '다리 벌려 앞으로 숙이기 3 × 45초'] },
+      { n: '밴드 스트래들', goal: 10, need: 3, ph: '스트래들', cue: '밴드로 골반을 받치고 다리 벌리기. 점점 얇은 밴드로', aux: ['어드밴스드 턱 3 × 10초', '턱 플란체 푸시업 3 × 6회', '다리 벌려 앞으로 숙이기 3 × 45초'] },
+      { n: '무릎 굽힌 스트래들', goal: 5, need: 3, cue: '밴드 없이 다리를 벌리고 무릎만 굽히기. 조금씩 펴 나가기', aux: ['밴드 스트래들 3 × 10초', '어드밴스드 턱 3 × 12초', '다리 벌려 앞으로 숙이기 3 × 45초'] },
+      { n: '스트래들 플란체', goal: 3, need: 1, cue: '다리를 최대한 벌리고 몸을 수평으로. 3초 버티면 목표 달성', aux: ['밴드 스트래들 3 × 10초', '어드밴스드 턱 3 × 12초', '다리 벌려 앞으로 숙이기 3 × 45초'] },
+    ],
+  },
+  mu: {
+    u: '회', freq: '주 2~3회, 하루 이상 쉬고', warm: [['H0n3wc8RKJ0', '당기는 날 상체 풀기', '6분 · 따라 하기'], ['z2aBRft1tAE', '스카풀라 풀업', '5분 · 자세 설명']], low: '한계 1회 전까지',
+    steps: [
+      { n: '풀업',            goal: 8, need: 3, cue: '반동 없이 턱이 바를 넘을 때까지. 내려올 때 팔을 다 펴기', aux: ['천천히 내려오는 풀업 3 × 4회', '인버티드 로우 3 × 10회', '할로우 바디 3 × 30초'] },
+      { n: '가슴까지 풀업',    goal: 5, need: 3, cue: '최대한 빠르게 당겨 가슴을 바에 붙이기. 폭발력이 핵심', aux: ['풀업 3 × 6회', '딥스 3 × 8회', '행잉 레그레이즈 3 × 8회'] },
+      { n: '스트레이트바 딥스', goal: 8, need: 3, cue: '바 위에서 가슴 아래까지 내려갔다가 밀기. 넘어간 뒤의 힘', aux: ['가슴까지 풀업 3 × 4회', '풀업 3 × 6회', '행잉 레그레이즈 3 × 8회'] },
+      { n: '네거티브 머슬업',  goal: 3, need: 3, cue: '바 위에서 시작해 5초 동안 천천히 내려오기. 넘어가는 구간 익히기', aux: ['가슴까지 풀업 3 × 5회', '스트레이트바 딥스 3 × 8회', '행잉 레그레이즈 3 × 10회'] },
+      { n: '밴드 머슬업',      goal: 3, need: 3, cue: '밴드 도움으로 전체 동작 연습. 점점 얇은 밴드로', aux: ['네거티브 머슬업 3 × 3회', '가슴까지 풀업 3 × 5회', '스트레이트바 딥스 3 × 8회'] },
+      { n: '머슬업',          goal: 1, need: 1, cue: '바를 배꼽 쪽으로 당기고 손목을 빠르게 넘기기. 1회면 목표 달성', aux: ['밴드 머슬업 3 × 3회', '가슴까지 풀업 3 × 5회', '스트레이트바 딥스 3 × 8회'] },
+    ],
+  },
+};
+// 3회 한 묶음: 측정 → 강도 → 볼륨 (단계마다 측정부터 시작)
+const CYC = [
+  { n: '측정', sets: 3, pct: 0,   t: '할 수 있는 최대로. 여기서 단계 통과를 확인해요' },
+  { n: '강도', sets: 5, pct: 0.7, t: '최고 기록의 70%로 여러 세트' },
+  { n: '볼륨', sets: 6, pct: 0.5, t: '최고 기록의 절반으로 가볍게, 자세에 집중' },
+];
+const sk = k => S.sk[k];
+const skStep = k => SKILL[k].steps[sk(k).step];
+const skU = (k, step = sk(k).step) => SKILL[k].steps[step].u || SKILL[k].u;
+const skLog = (k, step = sk(k).step) => sk(k).log.filter(x => x.step === step);
+function skBest(k, step = sk(k).step) { return Math.max(0, ...skLog(k, step).flatMap(x => x.sets)); }
+function skPassed(k, step = sk(k).step) { const st = SKILL[k].steps[step]; return skLog(k, step).some(x => x.sets.filter(v => v >= st.goal).length >= st.need); }
+const skDone = k => skPassed(k, SKILL[k].steps.length - 1);
+const skCyc = k => CYC[skLog(k).length % 3];
+function skNum(k) {
+  const c = skCyc(k), rec = skLog(k).slice(-6).flatMap(x => x.sets);
+  return c.pct && rec.length ? clamp(Math.ceil(Math.max(...rec) * c.pct), 1, skStep(k).goal) : null;
+}
+function skTodo(k) { const n = skNum(k), c = skCyc(k); return `${c.sets}세트 × ${n ? n + skU(k) : c.pct ? skStep(k).low || SKILL[k].low : '최대'}`; }
+function skRest(k) {
+  const l = sk(k).log.map(x => x.d).sort().pop();
+  return l ? daysBetween(l, today()) : null;
+}
+
+/* ---------- 금연: 기본은 안 피운 날, 피운 것만 기록 ---------- */
+const TRIG = ['식후', '술자리', '스트레스', '심심함', '커피', '운전', '권유', '기타'];
+const slipDay = x => ymd(new Date(x.t));
+const slipsOf = d => S.smoke.slips.filter(x => slipDay(x) === d);
+function smokeStat() {
+  const q = S.smoke.quit.slice(0, 10), t = today();
+  if (t < q) return { before: true, left: daysBetween(t, q) };
+  const sl = S.smoke.slips.filter(x => slipDay(x) >= q), bad = [...new Set(sl.map(slipDay))].sort();
+  const all = daysBetween(q, t) + 1, n = sl.reduce((a, x) => a + x.n, 0);
+  const streak = bad.length ? daysBetween(bad[bad.length - 1], t) : all;
+  const saved = S.smoke.perDay > 0 ? Math.max(0, S.smoke.perDay * all - n) : null;
+  return { all, clean: all - bad.length, bad: bad.length, n, streak, won: saved == null ? null : Math.round(saved / 20 * S.smoke.pack) };
+}
+
+/* ---------- 목표별 진행도 ---------- */
+function goalStat(k) {
+  if (k === 'total') {
+    const t = totalNow(), pr = prTotal(), G = S.goal.total, nx = planDays()[nextDay()];
+    if (pr >= G) return { p: 1, v: `실측 ${fmt(pr, 1)}kg`, done: true, nx: nx.t };
+    if (!BIG3.every(l => lift1RM(l).v > 0)) return { p: 0, v: 'TM 입력 필요', nx: 'TM을 넣고 시작' };
+    return { p: clamp(t / G, 0, 1), v: `${fmt(t, 0)} / ${G}kg`, nx: '다음 ' + nx.t };
+  }
+  if (k === 'run') {
+    const m = longest();
+    if (!S.run.on) return { p: clamp(m / HALF, 0, 1), v: '시작 전', nx: '나중에 시작' };
+    return { p: clamp(m / HALF, 0, 1), v: `최장 ${fmt(m, 1)} / ${HALF}km`, done: m >= 21.09, nx: `대회까지 ${Math.max(0, daysBetween(today(), S.run.race))}일` };
+  }
+  if (k === 'smoke') {
+    const s = smokeStat();
+    if (s.before) return { p: 0, v: 'D-' + s.left, nx: S.smoke.quit.slice(0, 10).replace(/-/g, '.') + ' 시작' };
+    return { p: clamp(s.clean / 365, 0, 1), v: `연속 ${s.streak}일`, done: s.streak >= 365, nx: s.bad ? `안 피운 날 ${s.clean}일 · 피운 날 ${s.bad}일` : '한 번도 안 피움' };
+  }
+  const n = SKILL[k].steps.length, st = skStep(k), nx = `${skCyc(k).n}: ${st.n} ${skTodo(k)}`;
+  if (skDone(k)) return { p: 1, v: '성공', done: true, nx };
+  return { p: (sk(k).step + (skPassed(k) ? 1 : Math.min(0.95, skBest(k) / st.goal))) / n, v: `${sk(k).step + 1} / ${n}단계`, nx };
+}
+function barHTML(k, p) { p = Math.round(p * 100); return `<span class="bar" role="img" aria-label="${p}%"><i style="width:${p}%;background:var(${GOALS[k].c})"></i></span>`; }
+function goalBar(k) {
+  const g = goalStat(k);
+  return `<div class="gb"><span class="gl"><b>${GOALS[k].n}</b><span class="sub">${g.done ? '✓ 달성 · ' : ''}${esc(g.v)}</span></span>${barHTML(k, g.p)}</div>`;
+}
+
+// 단계별 자세 그림. h 머리, b 몸통·다리, a 팔, x 덧그림(밴드·방향)
+const FIG = {
+  planche: [
+    { h: [28, 64], b: ['42,69 88,77 136,87'], a: '48,90 60,72 42,69' },
+    { h: [30, 49], b: ['44,56 86,69 136,85'], a: '55,90 44,56' },
+    { h: [28, 53], b: ['42,60 86,71 136,85'], a: '70,90 42,60' },
+    { h: [42, 48], b: ['56,55 94,46 74,66 104,73'], a: '68,90 61,73 56,55' },
+    { h: [42, 46], b: ['56,53 94,53 70,66 100,72', '94,53 88,75 116,91'], a: '68,90 56,53' },
+    { h: [42, 45], b: ['56,52 94,51 70,64 100,70'], a: '68,90 56,52' },
+    { h: [41, 46], b: ['55,53 97,51 78,69 108,74'], a: '68,90 55,53' },
+    { h: [40, 47], b: ['54,53 98,53 90,76 118,78'], a: '68,90 54,53' },
+    { h: [40, 47], b: ['54,53 96,52 140,40', '96,52 138,64'], a: '68,90 54,53', x: '<path d="M96 48V6" stroke-dasharray="5 5"/>' },
+    { h: [40, 47], b: ['54,53 96,52 122,40 126,58', '96,52 118,66 132,82'], a: '68,90 54,53' },
+    { h: [40, 47], b: ['54,53 96,52 142,41', '96,52 140,63'], a: '68,90 54,53' },
+  ],
+  mu: [
+    { bar: 22, h: [80, 12], b: ['71,31 89,31', '80,31 80,60 75,77 76,94', '80,60 85,77 84,94'], a: ['60,22 57,40 71,31', '100,22 103,40 89,31'] },
+    { bar: 35, h: [80, 10], b: ['71,28 89,28', '80,28 80,57 75,74 76,94', '80,57 85,74 84,94'], a: ['58,35 53,47 71,28', '102,35 107,47 89,28'] },
+    { bar: 48, h: [80, 12], b: ['71,30 89,30', '80,30 80,59 75,76 76,94', '80,59 85,76 84,94'], a: ['60,48 51,36 71,30', '100,48 109,36 89,30'] },
+    { bar: 42, h: [80, 11], b: ['71,29 89,29', '80,29 80,58 75,75 76,94', '80,58 85,75 84,94'], a: ['58,42 52,52 71,29', '102,42 108,52 89,29'], x: '<path d="M134 30v40m-9-10l9 10 9-10"/>' },
+    { bar: 38, h: [80, 11], b: ['71,29 89,29', '80,29 80,58 75,75 76,94', '80,58 85,75 84,94'], a: ['58,38 52,50 71,29', '102,38 108,50 89,29'], x: '<path d="M70 38L80 95L90 38" stroke-dasharray="5 5"/>' },
+    { bar: 56, h: [80, 10], b: ['71,26 89,26', '80,26 80,55 75,72 76,94', '80,55 85,72 84,94'], a: ['62,56 71,26', '98,56 89,26'] },
+  ],
+};
+function fig(k, i, cls = '') {
+  const f = FIG[k][i], c = `var(${GOALS[k].c})`, L = (p, col, w) => `<polyline points="${p}" stroke="${col}" stroke-width="${w}"/>`;
+  return `<svg class="fig ${cls}" viewBox="0 0 160 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
+    + (f.bar ? `<path d="M28 ${f.bar}H132" stroke="#77777e" stroke-width="5"/>` : '<path d="M14 94H146" stroke="#4a4a4f" stroke-width="2.5"/>')
+    + (f.x ? `<g stroke="#a1a1a8" stroke-width="2.5">${f.x}</g>` : '')
+    + f.b.map(p => L(p, '#e8e8ec', 8.5)).join('') + `<circle cx="${f.h[0]}" cy="${f.h[1]}" r="7.5" fill="#e8e8ec"/>`
+    + [].concat(f.a).map(p => L(p, c, 6.5)).join('') + '</svg>';
+}
+
+/* ---------- 메인: 목표 고르기 ---------- */
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+// 3대 합계: 종목별로 쌓은 막대
+function stackHTML() {
+  const G = S.goal.total, v = BIG3.map(l => [l, lift1RM(l).v]), m = Math.max(G, v.reduce((a, x) => a + x[1], 0));
+  return `<div class="stack" role="img" aria-label="3대 합계 ${fmt(totalNow(), 0)}kg">${v.map(([l, x]) => x ? `<i style="width:${x / m * 100}%;background:var(${LIFTS[l].c})"></i>` : '').join('')}</div>
+    <div class="stl">${v.map(([l, x]) => `<span><i style="background:var(${LIFTS[l].c})"></i>${({ squat: '스쿼트', bench: '벤치', deadlift: '데드' })[l]}<b>${x ? fmt(x, 0) : '-'}</b></span>`).join('')}</div>`;
+}
+function stepsBar(k) {
+  const st = sk(k), g = skStep(k);
+  return `<span class="steps" role="img" aria-label="${st.step + 1}단계">${SKILL[k].steps.map((_, i) => `<i style="--c:var(${GOALS[k].c});--p:${i < st.step || skPassed(k, i) ? 100 : i === st.step ? Math.min(95, skBest(k) / g.goal * 100) : 0}%"></i>`).join('')}</span>`;
+}
+/* ---------- 종합 캘린더: 모든 목표의 기록을 날짜로 모음 ---------- */
+function dayRec(d) {
+  return { lift: S.sessions.filter(x => x.d === d), planche: S.sk.planche.log.filter(x => x.d === d), mu: S.sk.mu.log.filter(x => x.d === d),
+    run: S.runs.filter(x => x.d === d), slip: slipsOf(d), body: S.inbody.filter(x => x.d === d) };
+}
+const REC = [['lift', '3대', '--s1'], ['planche', '플란체', '--s2'], ['mu', '머슬업', '--s4'], ['run', '달리기', '--s3']];
+function dayDots(d) {
+  const r = dayRec(d);
+  return REC.filter(([k]) => r[k].length).map(([, , c]) => `<i style="background:var(${c})"></i>`).join('') + (r.slip.length ? '<i class="sl"></i>' : '');
+}
+function dayLabelText(d) {
+  const r = dayRec(d);
+  return [...REC.filter(([k]) => r[k].length).map(x => x[1]), ...(r.slip.length ? ['담배 피움'] : [])].join(', ') || '기록 없음';
+}
+function weekStrip() {
+  const t = today(), w = ymd(new Date(weekStart(T(t))));
+  return `<button class="pick wk" data-gx="cal"><span class="nm"><span>이번 주</span><span class="go">캘린더 ${CHEV}</span></span><span class="wks">${Array.from({ length: 7 }, (_, i) => { const d = addDays(w, i); return `<span class="${d === t ? 'td' : ''} ${d > t ? 'fu' : ''}"><small>${DOW[i]}</small><b>${+d.slice(8)}</b><span class="dots">${dayDots(d)}</span></span>`; }).join('')}</span></button>`;
+}
+function dayDetail(d) {
+  const r = dayRec(d), t = today(), q = S.smoke.quit.slice(0, 10), row = (c, n, a, b = '') => `<div class="ev"><i style="background:var(${c})"></i><div><b>${n}</b><span>${a}</span>${b ? `<span class="sub">${b}</span>` : ''}</div></div>`;
+  let h = '';
+  r.lift.forEach(x => {
+    const it = (x.items || []).map(i => { const dn = i.sets.filter(y => y.done); if (!dn.length) return ''; const m = dn.reduce((p, y) => y.w > p.w ? y : p); return `${esc(i.n)} ${fmt(m.w)}${U()} × ${m.act ?? m.r} (${dn.length}세트)`; }).filter(Boolean).join('<br>');
+    const ex = [x.vol ? `볼륨 ${big(x.vol)}${U()}` : '', ...(x.ch || []).map(c => `${LIFTS[c.l].n} TM ${fmt(c.from)} → ${fmt(c.to)}`), x.cond < 100 ? `컨디션 ${x.cond}%` : '', x.memo ? esc(x.memo) : ''].filter(Boolean).join(' · ');
+    h += row('--s1', '3대 · ' + esc(x.t), it, ex);
+  });
+  for (const k of ['planche', 'mu']) r[k].forEach(x => { h += row(GOALS[k].c, `${k === 'planche' ? '플란체' : '머슬업'} · ${SKILL[k].steps[x.step].n}`, x.sets.join(', ') + skU(k, x.step), [x.c, x.aux ? `보조 ${x.aux}개` : ''].filter(Boolean).join(' · ')); });
+  r.run.forEach(x => { h += row('--s3', '달리기', fmt(x.km, 2) + 'km', x.sec ? `${clock(x.sec)} · ${pace(x)}/km` : ''); });
+  if (r.slip.length) h += row('--bad', '금연', `${r.slip.reduce((a, x) => a + x.n, 0)}개비 피움`, r.slip.map(x => esc(x.why) + (x.memo ? ` (${esc(x.memo)})` : '')).join(', '));
+  else if (d >= q && d <= t) h += row('--s6', '금연', '안 피움');
+  r.body.forEach(x => { h += row('--axis', '인바디', [x.w != null ? `체중 ${fmt(x.w)}` : '', x.m != null ? `근육 ${fmt(x.m)}` : '', x.f != null ? `체지방 ${fmt(x.f)}%` : ''].filter(Boolean).join(' · ')); });
+  return `<div class="card"><h2>${+d.slice(5, 7)}월 ${+d.slice(8)}일 ${DOW[dowOf(d)]}요일</h2>${h || `<p class="sub" style="margin:8px 0 0">${d > t ? '아직 오지 않은 날이에요' : '기록이 없어요'}</p>`}</div>`;
+}
+function renderCal() {
+  const t = today(), m = ui.mon || t.slice(0, 7), y = +m.slice(0, 4), mo = +m.slice(5), nd = new Date(y, mo, 0).getDate();
+  const days = Array.from({ length: nd }, (_, i) => m + '-' + pad2(i + 1)), sel = ui.cd && ui.cd.startsWith(m) ? ui.cd : t.startsWith(m) ? t : days[0];
+  const inM = a => a.filter(x => x.d.startsWith(m)), act = days.filter(d => { const r = dayRec(d); return REC.some(([k]) => r[k].length); }).length;
+  const q = S.smoke.quit.slice(0, 10), sm = days.filter(d => d >= q && d <= t), clean = sm.filter(d => !slipsOf(d).length).length;
+  const st = (k, v, u) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div>`;
+  view.innerHTML = `<div class="card"><div class="ih"><button class="xb" data-gx="mon" data-v="-1" aria-label="이전 달">‹</button><h2>${y}년 ${mo}월</h2><button class="xb" data-gx="mon" data-v="1" aria-label="다음 달">›</button></div>
+    <div class="cal all">${[...DOW].map(n => `<b>${n}</b>`).join('')}${'<span></span>'.repeat(dowOf(m + '-01'))}${days.map(d => `<button class="ad ${d === t ? 'td' : ''} ${d === sel ? 'on' : ''} ${d > t ? 'fu' : ''}" data-gx="cday" data-v="${d}" aria-pressed="${d === sel}" aria-label="${d} ${dayLabelText(d)}"><span>${+d.slice(8)}</span><span class="dots">${dayDots(d)}</span></button>`).join('')}</div>
+    <div class="legend">${REC.map(([, n, c]) => `<span><i style="background:var(${c})"></i>${n}</span>`).join('')}<span><i class="sl"></i>담배 피움</span></div></div>
+    ${dayDetail(sel)}
+    <div class="stats s3">${st('운동한 날', act, '일')}${st('3대', inM(S.sessions).length, '회')}${st('플란체', inM(S.sk.planche.log).length, '회')}${st('머슬업', inM(S.sk.mu.log).length, '회')}${st('달리기', fmt(inM(S.runs).reduce((a, x) => a + x.km, 0), 1), 'km')}${st('안 피움', sm.length ? clean : '-', sm.length ? '일' : '')}</div>`;
+}
+/* ---------- 영상 모음 ---------- */
+function ytId(x) {
+  const m = String(x).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|live\/|embed\/|watch\?(?:[^\s#]*&)?v=))([\w-]{11})(?![\w-])/);
+  return m ? m[1] : null;
+}
+const VGUESS = [[/발목|ankle/i, '발목'], [/명상|meditat|호흡/i, '명상'], [/스트레칭|stretch|mobility|요가/i, '스트레칭'], [/(^|[^발손길골])목(?![표적요])|neck|거북목/i, '목']];
+const vCats = () => [...new Set([...S.vcat, ...S.vids.map(x => x.c)])].filter(c => c !== '기타').concat('기타');
+const thumb = id => `<span class="th"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg></span>`;
+function renderVids() {
+  const cs = vCats().filter(c => S.vids.some(x => x.c === c)), f = cs.includes(ui.vc) ? ui.vc : '';
+  const list = S.vids.filter(x => !f || x.c === f).sort((a, b) => b.t - a.t);
+  view.innerHTML = `<div class="addv"><input id="vu" type="url" inputmode="url" autocomplete="off" placeholder="유튜브 링크 붙여넣기" aria-label="유튜브 링크"><button class="btn sm" data-gx="vadd">추가</button></div>`
+    + (cs.length > 1 ? `<div class="chips">${['', ...cs].map(c => `<button class="chip ${c === f ? 'on' : ''}" data-gx="vcat" data-v="${esc(c)}">${c ? esc(c) : '전체'} ${c ? S.vids.filter(x => x.c === c).length : S.vids.length}</button>`).join('')}</div>` : '')
+    + (list.length ? `<div class="card">${list.map(x => `<div class="vr"><a class="yt" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener">${thumb(x.id)}<span class="tt"><b>${esc(x.n)}</b><span class="sub">${esc(x.c)}</span></span></a><button class="xb" data-gx="vedit" data-v="${x.id}" aria-label="${esc(x.n)} 수정">⋯</button></div>`).join('')}</div>`
+      : '<div class="card"><p class="empty">아직 모은 영상이 없어요.<br>유튜브에서 공유 → 링크 복사 후 위에 붙여넣으세요.</p></div>');
+}
+let VS = null;
+function vidSheet(id) {
+  const old = S.vids.find(x => x.id === id);
+  VS = { id, c: old ? old.c : ui.vc || '', old: !!old, touched: !!(old || ui.vc) };
+  $('#sheet').innerHTML = `<div class="shin" role="dialog" aria-label="영상"><h2>${old ? '영상 수정' : '영상 추가'}</h2><div class="vp">${thumb(id)}</div>
+    <label class="fld">제목<input id="vn" value="${old ? esc(old.n) : ''}" placeholder="제목 불러오는 중"></label>
+    <div class="chips wrap" id="vcs">${vCats().map(c => `<button class="chip ${c === VS.c ? 'on' : ''}" data-gx="vpick" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <label class="fld">새 분류 (선택)<input id="vnew" maxlength="12" placeholder="예) 어깨, 고관절"></label>
+    <button class="btn" style="margin-top:18px" data-gx="vsave">저장</button>${old ? '<button class="btn danger mt" data-gx="vdel">삭제</button>' : ''}<button class="btn ghost mt" data-gx="slipx">취소</button></div>`;
+  $('#sheet').hidden = false;
+  if (!old) fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)).then(r => r.ok ? r.json() : Promise.reject()).then(j => {
+    if (!VS || VS.id !== id || !$('#vn')) return;
+    if (!$('#vn').value) $('#vn').value = j.title;
+    const g = VGUESS.find(([re]) => re.test(j.title));
+    if (!VS.touched && g) vPick(g[1]);
+  }).catch(() => { if ($('#vn')) $('#vn').placeholder = '제목을 적어 주세요'; });
+}
+function vPick(c) { VS.c = c; document.querySelectorAll('#vcs .chip').forEach(x => x.classList.toggle('on', x.dataset.v === c)); }
+function renderHome() {
+  const y = S.goal.end.slice(0, 4), t = today(), left = t < y + '-01-01' ? `시작까지 ${daysBetween(t, y + '-01-01')}일` : `${Math.max(0, daysBetween(t, S.goal.end))}일 남음`;
+  const tg = goalStat('total'), rg = goalStat('run'), sg = goalStat('smoke'), sm = smokeStat(), q = S.smoke.quit.slice(0, 10);
+  const half = k => { const g = goalStat(k); return `<button class="half" data-gx="open" data-v="${k}"><span class="nm">${k === 'planche' ? '플란체' : '머슬업'}</span>${fig(k, sk(k).step)}<b>${g.done ? '달성' : skStep(k).n}</b><span class="sub">${skCyc(k).n}하는 날</span>${stepsBar(k)}</button>`; };
+  view.innerHTML = `<p class="left">${left}</p>
+    ${weekStrip()}
+    <button class="pick" data-gx="open" data-v="total"><span class="nm">3대 ${S.goal.total}</span><span class="bn">${totalNow() ? fmt(totalNow(), 0) : '0'}<small>/ ${S.goal.total}kg</small></span>${stackHTML()}<span class="nxt"><span>${esc(tg.nx)}</span>${CHEV}</span></button>
+    <div class="halves">${half('planche')}${half('mu')}</div>
+    <button class="pick" data-gx="open" data-v="smoke"><span class="nm">금연</span><span class="bn">${sm.before ? 'D-' + sm.left : sm.streak + '<small>일 연속</small>'}</span>${sm.before ? `<span class="sub">${esc(sg.nx)}</span>` : `<span class="d14" style="margin-top:14px" role="img" aria-label="최근 14일">${Array.from({ length: 14 }, (_, i) => { const d = addDays(t, i - 13); return `<i class="${d < q ? '' : slipsOf(d).length ? 'b' : 'g'}"></i>`; }).join('')}</span>`}</button>
+    <button class="pick" data-gx="open" data-v="run"><span class="nm">하프마라톤</span><span class="md">${S.run.on ? '최장 ' + fmt(longest(), 1) + 'km' : '아직 시작 전'}</span><span class="trk" style="display:block"><i style="width:${rg.p * 100}%"></i></span><span class="trl"><span>0</span><span>${HALF}km</span></span></button>
+    <button class="pick vt" data-gx="vids"><span><span class="nm">영상 모음</span><b>${S.vids.length ? S.vids.length + '개' : '명상 · 스트레칭 · 발목 · 목'}</b></span>${S.vids.length ? `<span class="vts">${S.vids.slice().sort((a, b) => b.t - a.t).slice(0, 2).map(x => thumb(x.id)).join('')}</span>` : CHEV}</button>
+    <button class="btn ghost" data-gx="data">백업 · 데이터</button>`;
+}
+
+/* ---------- 플란체·머슬업 화면 ---------- */
+function renderSkill(k) {
+  const K = SKILL[k], cur = sk(k), st = skStep(k), c = skCyc(k), draft = cur.draft || [], aux = cur.aux || {}, r = skRest(k);
+  let h = '';
+  if (skPassed(k)) h += cur.step === K.steps.length - 1
+    ? `<div class="card warn"><b>${GOALS[k].n} 달성!</b><p class="sub">이제 ${k === 'planche' ? '버티는 시간' : '횟수'}을 늘려 보세요.</p></div>`
+    : `<div class="card warn"><b>${st.n} 통과</b><p class="sub">${st.goal}${skU(k)}를 ${st.need}세트 채웠어요. 다음은 ${K.steps[cur.step + 1].n}.</p><button class="btn sm" data-gx="step" data-k="${k}" data-v="${cur.step + 1}">다음 단계로</button></div>`;
+  h += `<div class="dayhead"><div><div class="sub">${cur.step + 1}단계 · ${skLog(k).length + 1}번째 훈련</div><h2>${c.n}하는 날</h2></div></div>`;
+  if (r === 0) h += `<p class="sub hint">오늘 이미 훈련했어요. 하루 쉬고 다음 훈련을 하는 게 좋아요.</p>`;
+  else if (r === 1) h += `<p class="sub hint">어제 훈련했어요. 손목·팔꿈치가 뻐근하면 오늘은 쉬세요.</p>`;
+  const n = skNum(k), slots = Math.max(c.sets, draft.length), C = 2 * Math.PI * 92;
+  h += `<div class="card">${fig(k, cur.step, 'bigfig')}<h2 class="cen" style="font-size:20px">${st.n}</h2><p class="todo">${skTodo(k)}</p><p class="sub cen" style="margin:0">${st.cue}</p>`;
+  if (skU(k) === '초') h += `<button class="ring" data-gx="hold" id="hold" data-t="${n || st.goal}"><svg viewBox="0 0 200 200" fill="none" stroke-width="11" stroke-linecap="round"><circle cx="100" cy="100" r="92" stroke="var(--fill2)"/><circle id="arc" cx="100" cy="100" r="92" stroke="var(--accent)" stroke-dasharray="${C}" stroke-dashoffset="${C}" visibility="hidden"/></svg><span class="t" id="holdt">시작<small>3초 뒤부터 재요</small></span></button>`;
+  h += `<div class="slots">${Array.from({ length: slots }, (_, i) => draft[i] != null ? `<button data-gx="delset" data-k="${k}" data-v="${i}" aria-label="${i + 1}세트 ${draft[i]}${skU(k)} 지우기">${draft[i]}</button>` : `<span>${i + 1}</span>`).join('')}</div>`;
+  h += `<div class="addset"><div class="step"><button data-gx="stp" data-v="-1" aria-label="빼기">−</button><input type="number" inputmode="numeric" id="skv" value="${draft[draft.length - 1] ?? n ?? ''}" placeholder="${skU(k)}" aria-label="${skU(k)}"><button data-gx="stp" data-v="1" aria-label="더하기">+</button></div><button class="btn ghost sm" data-gx="addset" data-k="${k}">세트 추가</button></div>`;
+  h += `<p class="sub cen" style="margin:14px 0 0">통과 기준 ${st.goal}${skU(k)} × ${st.need}세트 · 세트 사이 2~3분</p></div>`;
+  h += `<div class="card"><h2>준비 운동</h2>${K.warm.map(([id, n, d]) => `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="tt"><b>${n}</b><span class="sub">${d}</span></span></a>`).join('')}</div>`;
+  h += `<div class="card"><h2>보조 운동</h2>${st.aux.map((a, i) => `<button class="aux ${aux[i] ? 'ok' : ''}" data-gx="aux" data-k="${k}" data-v="${i}"><span>${a}</span><span class="ck">${aux[i] ? '✓' : ''}</span></button>`).join('')}</div>`;
+  h += `<button class="btn" data-gx="sksave" data-k="${k}" ${draft.length ? '' : 'disabled'}>훈련 완료</button>`;
+  view.innerHTML = h;
+}
+function renderSteps(k) {
+  const K = SKILL[k], cur = sk(k);
+  view.innerHTML = `<p class="sub hint">지금 실력에 맞는 단계를 누르세요. ${K.freq} 하면 돼요.</p>`
+    + `<div class="card">${K.steps.map((s, i) => `${s.ph ? `<div class="ph"><b>${s.ph}</b></div>` : ''}<button class="stp ${i === cur.step ? 'on' : skPassed(k, i) ? 'ps' : ''}" data-gx="step" data-k="${k}" data-v="${i}">${fig(k, i)}<span class="tt"><b>${s.n}</b><span class="sub">${s.goal}${skU(k, i)} × ${s.need}세트${skBest(k, i) ? ` · 최고 ${skBest(k, i)}${skU(k, i)}` : ''}</span></span><span class="n">${i === cur.step ? '지금' : skPassed(k, i) ? '통과' : ''}</span></button>`).join('')}</div>`;
+}
+function renderSkLog(k) {
+  const K = SKILL[k], cur = sk(k), st = skStep(k), by = {};
+  const log = cur.log.slice().sort((a, b) => b.d.localeCompare(a.d) || b.id - a.id);
+  view.innerHTML = `<div class="card"><h2>${st.n} 최고 기록</h2><div class="chart" id="g-sk"></div></div><div class="card"><h2>훈련 기록</h2>${log.slice(0, 40).map(x => `<div class="lg"><span><b>${x.d.slice(5).replace('-', '/')}</b> ${K.steps[x.step].n}${x.c ? ' · ' + x.c : ''}<span class="sub">${x.sets.join(', ')}${skU(k, x.step)}${x.aux != null ? ` · 보조 ${x.aux}개` : ''}</span></span><button class="xb" data-gx="skdel" data-k="${k}" data-v="${x.id}" aria-label="삭제">✕</button></div>`).join('') || '<div class="empty">아직 기록이 없어요</div>'}</div>`;
+  skLog(k).forEach(x => by[x.d] = Math.max(by[x.d] || 0, ...x.sets));
+  lineChart($('#g-sk'), [{ n: '', c: GOALS[k].c, pts: Object.entries(by).map(([d, v]) => [T(d), v]) }], { unit: skU(k), h: 160, label: st.n });
+}
+
+/* ---------- 금연 화면 ---------- */
+function renderSmoke() {
+  const s = smokeStat(), q = S.smoke.quit.slice(0, 10), t = today();
+  let h = '';
+  if (s.before) h += `<div class="top0"><div class="sub">금연 시작까지</div><div class="huge">D-${s.left}</div></div>`;
+  else {
+    h += `<div class="top0"><div class="sub">연속으로 안 피운 날</div><div class="huge">${s.streak}<small>일</small></div><div class="sub">시작 후 ${s.all}일 중 ${s.clean}일 안 피움${s.n ? ` · 총 ${s.n}개비` : ''}${s.won != null ? ` · ${big(s.won)}원 아낌` : ''}</div></div>`;
+    h += `<button class="btn ghost" style="margin-bottom:12px" data-gx="slip" data-v="${t}">피웠어요 · 기록하기</button>`;
+  }
+  // 달력
+  const m = ui.mon || t.slice(0, 7), y = +m.slice(0, 4), mo = +m.slice(5), first = m + '-01', nd = new Date(y, mo, 0).getDate();
+  let cells = '<span></span>'.repeat(dowOf(first));
+  for (let i = 1; i <= nd; i++) {
+    const d = m + '-' + pad2(i), n = slipsOf(d).reduce((a, x) => a + x.n, 0), on = d >= q && d <= t;
+    cells += on || n ? `<button class="cd ${n ? 'bad' : 'good'} ${d === t ? 'td' : ''}" data-gx="day" data-v="${d}" aria-label="${d} ${n ? n + '개비' : '안 피움'}">${i}${n ? `<small>${n}개비</small>` : ''}</button>` : `<span class="cd">${i}</span>`;
+  }
+  h += `<div class="card"><div class="ih"><button class="xb" data-gx="mon" data-v="-1" aria-label="이전 달">‹</button><h2>${y}년 ${mo}월</h2><button class="xb" data-gx="mon" data-v="1" aria-label="다음 달">›</button></div>
+    <div class="cal">${[...DOW].map(n => `<b>${n}</b>`).join('')}${cells}</div><p class="sub" style="margin:8px 0 0">아무것도 안 눌러도 안 피운 날로 표시돼요. 지난 날짜를 누르면 그날 피운 걸 넣을 수 있어요.</p></div>`;
+  const sl = S.smoke.slips.slice().sort((a, b) => b.t - a.t);
+  if (sl.length) {
+    const cnt = {}, band = {};
+    sl.forEach(x => { cnt[x.why] = (cnt[x.why] || 0) + x.n; const hr = new Date(x.t).getHours(), b = hr < 6 ? '새벽' : hr < 11 ? '아침' : hr < 17 ? '낮' : hr < 21 ? '저녁' : '밤'; band[b] = (band[b] || 0) + x.n; });
+    const rows = o => { const e = Object.entries(o).sort((a, b) => b[1] - a[1]); return e.map(([n, v]) => `<div class="tr"><span>${esc(n)}</span><span class="bar"><i style="width:${v / e[0][1] * 100}%;background:var(--s2)"></i></span><span>${v}</span></div>`).join(''); };
+    h += `<div class="card"><h2>왜 피웠나</h2>${rows(cnt)}<h3>언제 피웠나</h3>${rows(band)}</div>`;
+    h += `<div class="card"><h2>피운 기록</h2>${sl.slice(0, 30).map(x => { const d = new Date(x.t); return `<div class="lg"><span><b>${md(x.t)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}</b> ${esc(x.why)} · ${x.n}개비${x.memo ? `<span class="sub">${esc(x.memo)}</span>` : ''}</span><button class="xb" data-gx="slipdel" data-v="${x.id}" aria-label="삭제">✕</button></div>`; }).join('')}</div>`;
+  }
+  h += `<div class="card"><h2>설정</h2><div class="f"><span class="lbl">금연 시작일</span><input type="date" data-gs="smoke.quit" value="${q}"></div>
+    <div class="f"><span class="lbl">하루에 피우던 개비<span class="sub">넣으면 아낀 돈이 나와요</span></span><input type="number" inputmode="numeric" data-gs="smoke.perDay" value="${S.smoke.perDay || ''}" placeholder="-"></div>
+    <div class="f"><span class="lbl">한 갑 가격 (원)</span><input type="number" inputmode="numeric" data-gs="smoke.pack" value="${S.smoke.pack}"></div>
+    <p class="sub">참기 힘들면: 금연상담전화 <a href="tel:15449030">1544-9030</a> (무료), 보건소 금연클리닉에서 패치·껌 무료</p></div>`;
+  view.innerHTML = h;
+}
+let SL = null;
+function slipSheet(d) {
+  const n = new Date(), tm = d === today() ? pad2(n.getHours()) + ':' + pad2(n.getMinutes()) : '20:00';
+  SL = { why: '' };
+  $('#sheet').innerHTML = `<div class="shin" role="dialog" aria-label="피운 기록"><h2>언제, 왜 피웠나요?</h2>
+    <div class="grid2 mt"><label class="fld">날짜<input type="date" id="sd" value="${d}" max="${today()}"></label><label class="fld">시간<input type="time" id="st" value="${tm}"></label></div>
+    <div class="chips wrap mt">${TRIG.map(t => `<button class="chip" data-gx="why" data-v="${t}">${t}</button>`).join('')}</div>
+    <div class="grid2 mt"><label class="fld">개비<input type="number" inputmode="numeric" id="sn" value="1" min="1"></label><label class="fld">메모 (선택)<input id="sm" placeholder="예) 회식 2차"></label></div>
+    <button class="btn mt" data-gx="slipsave">저장</button><button class="btn ghost mt" data-gx="slipx">취소</button></div>`;
+  $('#sheet').hidden = false;
+}
+
+/* ---------- 버티기 타이머 ---------- */
+let HT = null;
+function holdTick() {
+  const el = $('#hold');
+  if (!HT || !el) { holdStop(false); return; }
+  const s = (Date.now() - HT.t) / 1000 - 3;
+  el.classList.add('run');
+  $('#holdt').textContent = s < 0 ? Math.ceil(-s) : s.toFixed(1);
+  const arc = $('#arc'), C = 2 * Math.PI * 92;
+  arc.setAttribute('visibility', s > 0 ? 'visible' : 'hidden');
+  arc.setAttribute('stroke-dashoffset', C * (1 - clamp(s / +el.dataset.t, 0, 1)));
+}
+function holdStop(keep) {
+  if (!HT) return;
+  clearInterval(HT.i);
+  const s = Math.floor((Date.now() - HT.t) / 1000 - 3); HT = null;
+  if (keep && s >= 1) { (S.sk.planche.draft ||= []).push(s); save(); startTimer(); }
+}
+
+/* ---------- 화면 구성: 목표마다 자기 탭만 ---------- */
+const IC = {
+  lift: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>', line: '<path d="M3 19h18M5 15l4-5 4 3 6-7"/>',
+  goal: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  set: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  step: '<path d="M4 19h5v-5h5V9h6"/>',
+};
+const SKTABS = k => [['train', '훈련', 'lift', () => renderSkill(k)], ['steps', '단계', 'step', () => renderSteps(k)], ['sklog', '기록', 'line', () => renderSkLog(k)]];
+const TABS = {
+  total: [['today', '운동', 'lift', () => renderToday()], ['total', '3대 합계', 'goal', () => renderTotal()], ['hist', '기록', 'line', () => ui.seg === 'body' ? renderBody() : renderHist()], ['set', '설정', 'set', () => renderSet()]],
+  planche: SKTABS('planche'), mu: SKTABS('mu'),
+  run: [['run', '달리기', 'line', () => renderRun()]],
+  smoke: [['smoke', '금연', 'goal', () => renderSmoke()]],
+};
+function anim(k) { view.className = ''; void view.offsetWidth; view.className = 'a-' + k; }
+const onScroll = () => $('.top').classList.toggle('sc', scrollY > 34);
+window.addEventListener('scroll', onScroll, { passive: true });
+function render() {
+  document.body.dataset.g = ui.goal || '';
+  const G = ui.goal, nav = $('.tabs'), tabs = G ? TABS[G] : [];
+  $('#title').textContent = G ? GOALS[G].n : ui.tab === 'data' ? '백업 · 데이터' : ui.tab === 'cal' ? '캘린더' : ui.tab === 'vids' ? '영상 모음' : S.goal.end.slice(0, 4) + '년 목표';
+  queueMicrotask(() => view.querySelectorAll('.chips:not(.wrap) .on').forEach(x => { const p = x.parentNode; p.scrollLeft = x.offsetLeft - p.offsetLeft - (p.clientWidth - x.offsetWidth) / 2; }));
+  $('#mini').textContent = $('#title').textContent;
+  $('#back').hidden = !G && !['data', 'cal', 'vids'].includes(ui.tab);
+  nav.hidden = tabs.length < 2;
+  nav.innerHTML = tabs.length < 2 ? '' : tabs.map(([k, n, i]) => `<button data-tab="${k}" class="${ui.tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[i]}</svg>${n}</button>`).join('');
+  if (!G) { ui.tab === 'data' ? renderData() : ui.tab === 'cal' ? renderCal() : ui.tab === 'vids' ? renderVids() : renderHome(); return; }
+  (tabs.find(t => t[0] === ui.tab) || tabs[0])[3]();
+  if (ui.tab === 'hist') view.insertAdjacentHTML('afterbegin', `<div class="seg">${[['lift', '리프팅'], ['body', '인바디']].map(([k, n]) => `<button class="${ui.seg === k ? 'on' : ''}" data-gx="seg" data-v="${k}">${n}</button>`).join('')}</div>`);
+}
+function goHome() { holdStop(false); stopTimer(); ui.goal = null; ui.tab = 'home'; ui.day = null; render(); window.scrollTo(0, 0); anim('pop'); }
+$('#back').onclick = goHome;
+
+/* ---------- 목표 이벤트 ---------- */
+document.addEventListener('click', async e => {
+  if (e.target.id === 'sheet') { e.target.hidden = true; return; }
+  const b = e.target.closest('[data-gx]'); if (!b) return;
+  const a = b.dataset.gx, v = b.dataset.v, k = b.dataset.k;
+  const top = () => { render(); window.scrollTo(0, 0); };
+  if (a === 'open') { ui.goal = v; ui.tab = TABS[v][0][0]; ui.mon = null; top(); anim('push'); }
+  else if (a === 'data') { ui.tab = 'data'; top(); anim('push'); }
+  else if (a === 'cal') { ui.tab = 'cal'; ui.mon = null; ui.cd = null; top(); anim('push'); }
+  else if (a === 'vids') { ui.tab = 'vids'; ui.vc = ''; top(); anim('push'); }
+  else if (a === 'vcat') { ui.vc = v; render(); }
+  else if (a === 'vadd') {
+    const id = ytId($('#vu').value);
+    if (!id) { toast($('#vu').value.trim() ? '유튜브 영상 링크가 아니에요' : '링크를 붙여넣으세요'); return; }
+    if (S.vids.some(x => x.id === id)) toast('이미 모은 영상이에요');
+    vidSheet(id);
+  }
+  else if (a === 'vedit') vidSheet(v);
+  else if (a === 'vpick') { VS.touched = true; $('#vnew').value = ''; vPick(v); }
+  else if (a === 'vsave') {
+    const nc = $('#vnew').value.trim(), c = nc || VS.c || '기타', n = $('#vn').value.trim() || '제목 없음', o = S.vids.find(x => x.id === VS.id);
+    if (nc && !vCats().includes(nc)) S.vcat.push(nc);
+    if (o) { o.n = n; o.c = c; } else S.vids.push({ id: VS.id, n, c, t: Date.now() });
+    if (ui.vc && ui.vc !== c) ui.vc = '';
+    $('#sheet').hidden = true; save(); toast(o ? '수정했어요' : `${c}에 추가했어요`); render();
+  }
+  else if (a === 'vdel') { if (await ask('이 영상을 삭제할까요?')) { S.vids = S.vids.filter(x => x.id !== VS.id); $('#sheet').hidden = true; save(); render(); } }
+  else if (a === 'cday') { ui.cd = v; render(); }
+  else if (a === 'seg') { ui.seg = v; render(); }
+  else if (a === 'hold') { if (HT) { holdStop(true); render(); } else { stopTimer(); HT = { t: Date.now(), i: setInterval(holdTick, 100) }; holdTick(); } }
+  else if (a === 'addset') {
+    const n = num($('#skv').value);
+    if (!(n > 0)) { toast('숫자를 입력하세요'); return; }
+    (sk(k).draft ||= []).push(Math.floor(n)); save(); startTimer(); render();
+  }
+  else if (a === 'stp') { const i = $('#skv'); i.value = Math.max(1, (num(i.value) || 0) + +v); }
+  else if (a === 'rep') { const c = await ensureCur(); if (!c) return; c.reps[k] = String(Math.max(0, (num(c.reps[k]) ?? +b.dataset.r) + +v)); save(); render(); }
+  else if (a === 'setdone') {
+    const c = await ensureCur(); if (!c) return;
+    if (v !== '' && num(c.reps[k]) == null) c.reps[k] = v;
+    c.done[k] = true; save(); startTimer(); render();
+  }
+  else if (a === 'delset') { sk(k).draft.splice(+v, 1); save(); render(); }
+  else if (a === 'aux') { (sk(k).aux ||= {})[v] = !sk(k).aux[v]; save(); render(); }
+  else if (a === 'sksave') {
+    const st = sk(k); if (!st.draft?.length) return;
+    holdStop(false);
+    st.log.push({ id: Date.now(), d: today(), step: st.step, c: skCyc(k).n, sets: st.draft, aux: Object.values(st.aux || {}).filter(Boolean).length });
+    st.draft = []; st.aux = {}; save(); stopTimer(); toast(skPassed(k) ? `${skStep(k).n} 통과!` : `훈련 저장 · 다음은 ${skCyc(k).n}하는 날`); top();
+  }
+  else if (a === 'step') {
+    if (+v === sk(k).step) return;
+    if (sk(k).draft?.length && !await ask('저장 안 한 세트가 있어요. 지우고 단계를 바꿀까요?')) return;
+    sk(k).step = +v; sk(k).draft = []; sk(k).aux = {}; save(); ui.tab = 'train'; top();
+  }
+  else if (a === 'skdel') { if (await ask('이 기록을 삭제할까요?')) { sk(k).log = sk(k).log.filter(x => String(x.id) !== v); save(); render(); } }
+  else if (a === 'runon') { S.run.on = true; S.run.start = ymd(new Date(weekStart(Date.now()))); if (S.run.race < today()) { toast('대회 날짜를 오늘 이후로 바꿔 주세요'); S.run.on = false; } save(); top(); }
+  else if (a === 'runoff') { if (await ask('훈련 계획을 멈출까요? 달리기 기록은 남아요.')) { S.run.on = false; save(); top(); } }
+  else if (a === 'runsave') {
+    const km = num($('#rk').value), sec = (num($('#rm').value) || 0) * 60 + (num($('#rs').value) || 0);
+    if (!(km > 0)) { toast('거리를 입력하세요'); return; }
+    S.runs.push({ id: Date.now(), d: $('#rd').value || today(), km, sec }); save(); toast(`${fmt(km, 2)}km 저장`); render();
+  }
+  else if (a === 'rundel') { if (await ask('이 달리기 기록을 삭제할까요?')) { S.runs = S.runs.filter(r => String(r.id) !== v); save(); render(); } }
+  else if (a === 'runall') { ui.runAll = !ui.runAll; render(); }
+  else if (a === 'slip' || a === 'day') slipSheet(v);
+  else if (a === 'why') { SL.why = v; b.parentNode.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); }
+  else if (a === 'slipx') $('#sheet').hidden = true;
+  else if (a === 'slipsave') {
+    const t = Date.parse($('#sd').value + 'T' + ($('#st').value || '12:00'));
+    if (isNaN(t)) { toast('날짜를 확인하세요'); return; }
+    if (t > Date.now() + 6e4) { toast('아직 오지 않은 시간이에요'); return; }
+    S.smoke.slips.push({ id: Date.now(), t, why: SL.why || '기타', n: Math.max(1, Math.floor(num($('#sn').value) || 1)), memo: $('#sm').value.trim() });
+    $('#sheet').hidden = true; save(); toast('기록했어요. 내일은 다시 안 피운 날로 시작돼요.'); render();
+  }
+  else if (a === 'slipdel') { if (await ask('이 기록을 삭제할까요?')) { S.smoke.slips = S.smoke.slips.filter(x => String(x.id) !== v); save(); render(); } }
+  else if (a === 'mon') { const [y, m] = (ui.mon || today().slice(0, 7)).split('-').map(Number); ui.mon = ymd(new Date(y, m - 1 + +v, 1)).slice(0, 7); render(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.pr) { S.pr[t.dataset.pr] = num(t.value) || 0; save(); render(); }
+  else if (t.dataset.gs) {
+    const [o, k] = t.dataset.gs.split('.');
+    if (t.type === 'number') S[o][k] = k === 'l0' ? clamp(+t.value || 3, 1, PEAK) : Math.max(0, +t.value || 0);
+    else if (t.value) S[o][k] = t.value;
+    if (o === 'run' && S.run.race < S.run.start) { S.run.start = S.run.race; toast('훈련 시작을 대회 날짜에 맞췄어요. 다시 확인하세요'); }
+    save(); render();
+  }
 });
 
 /* ---------- 이벤트 ---------- */
 document.querySelector('.tabs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  ui.tab = b.dataset.tab; render(); window.scrollTo(0, 0);
+  holdStop(false); ui.tab = b.dataset.tab; render(); window.scrollTo(0, 0); anim('fade');
 });
-view.addEventListener('click', e => {
+view.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, v = b.dataset.v;
   if (a === 'goto') { ui.tab = v; render(); window.scrollTo(0, 0); }
@@ -785,28 +1757,44 @@ view.addEventListener('click', e => {
     ui.day = i; render();
   }
   else if (a === 'chk') {
-    const c = ensureCur(); if (!c) return;
+    const c = await ensureCur(); if (!c) return;
     const k = b.dataset.k; c.done[k] = !c.done[k]; save();
-    const row = b.closest('.set'); row.classList.toggle('done', c.done[k]); b.textContent = c.done[k] ? '✓' : '';
     if (c.done[k]) startTimer();
-    if (!$('[data-act=reset]')) render();
+    render();
+  }
+  else if (a === 'dlyes') {
+    const l = b.dataset.l, from = S.tm[l];
+    setTM(l, S.tm[l] * (1 - S.settings.dlPct / 100), `★ 연속 실패 → -${S.settings.dlPct}%`);
+    S.dl[l] = { reset: +v, snooze: +v }; save();
+    toast(`${LIFTS[l].n} TM ${fmt(from)} → ${fmt(S.tm[l])}${U()}`); render();
+  }
+  else if (a === 'dlno') { const l = b.dataset.l; S.dl[l] = { ...(S.dl[l] || {}), snooze: +v }; save(); render(); }
+  else if (a === 'restyes') {
+    LK.forEach(l => { if (S.tm[l] > 0) setTM(l, S.tm[l] * (1 - S.settings.restPct / 100), `휴식 후 -${S.settings.restPct}%`); });
+    const last = sesSorted().pop(); S.restAck = last ? last.id : 0; save();
+    toast(`4종목 TM ${S.settings.restPct}% 낮췄어요`); render();
+  }
+  else if (a === 'restno') { const last = sesSorted().pop(); S.restAck = last ? last.id : 0; save(); render(); }
+  else if (a === 'cond') {
+    const c = await ensureCur(); if (!c) return;
+    c.cond = +v; save(); render();
   }
   else if (a === 'finish') finish();
-  else if (a === 'reset') { if (confirm('이 날 체크·입력을 모두 지울까요?')) { S.current = null; save(); render(); } }
+  else if (a === 'reset') { if (await ask('이 날 체크·입력을 모두 지울까요?')) { S.current = null; save(); render(); } }
   else if (a === 'range') { ui.range = v; render(); }
   else if (a === 'toggle') { ui.open[v] = !ui.open[v]; render(); }
   else if (a === 'more') { ui.showAll = true; render(); }
   else if (a === 'delses') {
     const i = S.sessions.findIndex(s => String(s.id) === v); if (i < 0) return;
     const s = S.sessions[i];
-    if (!confirm(`${s.d} ${s.t} 기록을 삭제할까요?`)) return;
-    if (s.ch && s.ch.length && confirm('이 운동으로 올라간 TM도 되돌릴까요?\n' + s.ch.map(c => `${LIFTS[c.l].n} −${fmt(c.to - c.from)}${U()}`).join('\n'))) {
+    if (!await ask(`${s.d} ${s.t} 기록을 삭제할까요?`)) return;
+    if (s.ch && s.ch.length && await ask('이 운동으로 올라간 TM도 되돌릴까요?\n' + s.ch.map(c => `${LIFTS[c.l].n} −${fmt(c.to - c.from)}${U()}`).join('\n'))) {
       s.ch.forEach(c => setTM(c.l, S.tm[c.l] - (c.to - c.from), '기록 삭제로 되돌림'));
     }
     S.sessions.splice(i, 1); save(); render();
   }
   else if (a === 'ibsave') ibSave();
-  else if (a === 'ibdel') { if (confirm(v + ' 인바디 기록을 삭제할까요?')) { S.inbody = S.inbody.filter(r => r.d !== v); save(); render(); } }
+  else if (a === 'ibdel') { if (await ask(v + ' 인바디 기록을 삭제할까요?')) { S.inbody = S.inbody.filter(r => r.d !== v); save(); render(); } }
   else if (a === 'tmstep') {
     const l = b.dataset.l; setTM(l, (S.tm[l] || 0) + (+v) * (+S.settings.inc || 2.5), '수동 ±');
     view.querySelector(`[data-tm="${l}"]`).value = S.tm[l];
@@ -822,16 +1810,20 @@ view.addEventListener('click', e => {
   else if (a === 'export') exportData();
   else if (a === 'import') $('#imp').click();
   else if (a === 'wipe') {
-    if (confirm('운동·인바디·TM 기록을 전부 지울까요? 되돌릴 수 없어요.') && confirm('정말 지울까요? 백업은 해두셨나요?')) {
+    if (await ask('5개 목표의 기록(운동·인바디·플란체·머슬업·달리기·금연)과 영상 모음을 전부 지울까요? 되돌릴 수 없어요.') && await ask('정말 지울까요? 백업은 해두셨나요?')) {
       S = defaults(); save(); ui.day = null; toast('모두 지웠어요'); render();
     }
   }
 });
-view.addEventListener('input', e => {
+view.addEventListener('input', async e => {
   const t = e.target;
-  if (t.classList.contains('reps')) { const c = ensureCur(); if (!c) { t.value = ''; return; } c.reps[t.dataset.k] = t.value; save(); }
-  else if (t.id === 'memo') { const c = curFor(ui.day) || (t.value.trim() ? ensureCur() : null); if (c) { c.memo = t.value; save(); } }
+  if (t.classList.contains('reps')) { const c = await ensureCur(); if (!c) { t.value = ''; return; } c.reps[t.dataset.k] = t.value; save(); const hb = $(`.reps3 [data-k="${t.dataset.k}"]`); if (hb) hb.parentNode.querySelector('b').firstChild.data = num(t.value) ?? hb.dataset.r; }
+  else if (t.id === 'memo') { const c = curFor(ui.day) || (t.value.trim() ? await ensureCur() : null); if (c) { c.memo = t.value; save(); } }
   else if (t.id === 'cw' || t.id === 'cr') calcOut();
+  else if (['rk', 'rm', 'rs'].includes(t.id)) { // 입력하는 동안 페이스 표시
+    const km = num($('#rk').value), sec = (num($('#rm').value) || 0) * 60 + (num($('#rs').value) || 0), el = $('#rp');
+    el.hidden = !(km > 0 && sec > 0); if (!el.hidden) el.innerHTML = `페이스 <b>${pace({ km, sec })}/km</b>`;
+  }
 });
 view.addEventListener('change', e => {
   const t = e.target;
@@ -848,6 +1840,7 @@ view.addEventListener('change', e => {
     if (k === 'unit') { convertUnit(t.value); return; }
     if (t.type === 'checkbox') S.settings[k] = t.checked;
     else if (k === 'plan') { S.settings.plan = t.value; ui.day = null; }
+    else if (k === 'vol' || k === 'dayName') S.settings[k] = t.value;
     else S.settings[k] = +t.value || 0;
     if (k === 'tmPct' && !(S.settings.tmPct > 0)) S.settings.tmPct = 90;
     save();
@@ -857,7 +1850,7 @@ view.addEventListener('change', e => {
 let lastW = window.innerWidth;
 window.addEventListener('resize', () => {
   if (window.innerWidth === lastW) return; lastW = window.innerWidth;
-  if (ui.tab === 'hist' || ui.tab === 'body') render();
+  if (['hist', 'total', 'sklog', 'run'].includes(ui.tab)) render();
 });
 
 /* ---------- 시작 ---------- */
