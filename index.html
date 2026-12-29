@@ -298,6 +298,11 @@ h2+.lg{border-top:0}.lg .sub{display:block}.lg .xb{margin-right:-12px}
 #toast{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:14px;right:14px;max-width:420px;margin:0 auto;background:rgba(58,58,60,.92);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:#fff;
   padding:14px 18px;border-radius:20px;z-index:30;font-size:15px;white-space:pre-line;box-shadow:0 10px 34px rgba(0,0,0,.55);animation:drop .35s cubic-bezier(.2,1.1,.3,1)}
 @keyframes drop{from{transform:translateY(-120%)}}
+#cf{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+.done{text-align:center;padding-top:26px}.done h2{font-size:26px}.done .msg{font-size:17px;margin:8px 0 14px;color:var(--ink)}.done .up1{font-size:20px;font-weight:700;color:var(--tint);margin:0 0 6px}.done .btn{margin-top:18px}
+.dst{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0;text-align:left}.dst div{background:var(--wash);border-radius:16px;padding:12px 14px;min-width:0}.dst span{display:block;font-size:13px;color:var(--ink2)}.dst div:last-child:nth-child(odd){grid-column:span 2}@media (max-width:350px){.dst div{padding:12px 11px}.dst b{font-size:17px!important}}.dst b{font-size:20px;font-family:var(--num);letter-spacing:-.6px;white-space:nowrap}
+.wt{display:flex;align-items:center;gap:8px;margin:0 4px 12px;font-size:15px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}.wt i{width:8px;height:8px;border-radius:50%;background:var(--s6)}
+.wte{margin-top:12px}.wte input{width:100%}
 #sheet,#ask{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;animation:fade .2s}
 .shin{background:var(--surface);width:100%;max-width:640px;margin:0 auto;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto;animation:up .34s cubic-bezier(.2,.9,.2,1)}
 .shin::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--axis);margin:0 auto 16px}
@@ -337,7 +342,7 @@ h2+.lg{border-top:0}.lg .sub{display:block}.lg .xb{margin-right:-12px}
    데이터: localStorage + 자동 저장(비공개 GitHub 저장소 workout-data)
    ========================================================= */
 const KEY = 'nsuns531.v1';
-const APP_VER = 'v17';
+const APP_VER = 'v18';
 const $ = s => document.querySelector(s);
 const view = $('#view');
 
@@ -823,13 +828,66 @@ function nextDay() {
   return ((S.lastDay + 1) % n + n) % n;
 }
 function curFor(i) { return (S.current && S.current.plan === S.settings.plan && S.current.day === i) ? S.current : null; }
-function hasProgress(c) { return c && (Object.values(c.done).some(Boolean) || Object.values(c.reps).some(v => v !== '' && v != null) || (c.memo || '').trim() || (c.cond && c.cond < 100)); }
+function hasProgress(c) { return c && (Object.values(c.done).some(Boolean) || Object.values(c.reps).some(v => v !== '' && v != null) || (c.memo || '').trim() || (c.cond && c.cond < 100) || c.t0); }
 async function ensureCur() {
   let c = curFor(ui.day);
   if (c) return c;
   if (hasProgress(S.current) && !await ask('다른 날 진행 중인 기록이 있어요. 지우고 이 날로 시작할까요?')) return null;
   c = S.current = { plan: S.settings.plan, day: ui.day, date: $('#sdate')?.value || today(), done: {}, reps: {}, memo: '' };
+  c.auto = c.date === today(); // 날짜를 직접 고르지 않았으면 실제 시작한 날로 맞춤
   return c;
+}
+/* ----- 운동 시간: 시작 버튼이나 첫 세트부터, 완료 버튼까지 ----- */
+const hhmm = t => { const d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const mins = (a, b) => Math.max(1, Math.round((b - a) / 6e4));
+function touch(c) {
+  const n = Date.now();
+  if (!c.t0 || n - (c.tl || c.t0) > 4 * 36e5) { // 처음이거나, 4시간 넘게 비었으면 새로 시작한 것으로 봄
+    c.t0 = n;
+    if (c.auto !== false) c.date = today();
+  }
+  c.tl = n;
+}
+// 완료를 늦게 눌렀으면(마지막 세트 뒤 30분 넘음) 마지막 세트 시각을 종료로 봄. 지난 날짜를 나중에 적는 경우는 시간 없음
+function wTime(c) {
+  if (!c.t0 || (c.auto === false && c.date !== ymd(new Date(c.t0)))) return {};
+  const n = Date.now(), t1 = n - c.tl > 18e5 ? c.tl : n;
+  return { t0: c.t0, t1: Math.max(t1, c.t0) };
+}
+const wSpan = x => x.t0 ? `${hhmm(x.t0)} ~ ${hhmm(x.t1)} · ${mins(x.t0, x.t1)}분` : '';
+const wNow = c => `${hhmm(c.t0)} 시작 · ${Math.floor(Math.max(0, Date.now() - c.t0) / 6e4)}분째`;
+setInterval(() => { const e = $('#wt'); if (e && S.current?.t0) e.textContent = wNow(S.current); }, 15000);
+
+/* ----- 완료 축하 ----- */
+const CHEER = ['오늘도 해냈어요. 진짜 고생했어요!', '힘든 거 알면서 끝까지 했어요. 멋있어요!', '안 빠지고 온 게 제일 대단해요!', '목표에 한 걸음 더 갔어요!', '오늘 흘린 땀, 전부 기록됐어요!', '이 맛에 하는 거죠. 푹 쉬어요!'];
+const pick1 = a => a[Math.floor(Math.random() * a.length)];
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  document.querySelector('#cf')?.remove();
+  const c = document.createElement('canvas'), W = innerWidth, H = innerHeight, k = Math.min(2, devicePixelRatio || 1), x = c.getContext('2d');
+  c.id = 'cf'; c.width = W * k; c.height = H * k; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); x.scale(k, k);
+  const col = ['#338ced', '#e76624', '#00a888', '#ffd60a', '#ff5c8a', '#ffffff'], ps = [];
+  for (let i = 0; i < 150; i++) { const l = i % 2; ps.push({ x: l ? -8 : W + 8, y: H * .62, vx: (l ? 1 : -1) * (2 + Math.random() * W / 48), vy: -(7 + Math.random() * H / 62), r: Math.random() * 6.3, vr: (Math.random() - .5) * .35, w: 5 + Math.random() * 6, h: 8 + Math.random() * 8, c: col[i % col.length], d: i % 3 * 170 }); }
+  let t0 = 0, last = 0;
+  const step = t => {
+    t0 ||= t; const f = Math.min(3, (t - (last || t)) / 16.7), e = t - t0; last = t; x.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      if (e < p.d) continue;
+      p.vy += .27 * f; p.vx *= .985 ** f; p.x += p.vx * f; p.y += p.vy * f; p.r += p.vr * f;
+      x.save(); x.globalAlpha = Math.max(0, Math.min(1, (3600 - e) / 700)); x.translate(p.x, p.y); x.rotate(p.r); x.scale(1, Math.cos(p.r * 2)); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore();
+    }
+    if (e < 3600 && c.isConnected) requestAnimationFrame(step); else c.remove();
+  };
+  requestAnimationFrame(step);
+}
+// o: { t: 제목, m: 응원 문구, big: 강조 줄들, st: [[이름, 값]], note }
+function cheer(o) {
+  $('#toast').hidden = true;
+  $('#sheet').innerHTML = `<div class="shin done" role="dialog" aria-label="완료"><h2>${esc(o.t)}</h2><p class="msg">${esc(o.m)}</p>
+    ${(o.big || []).map(x => `<p class="up1">${esc(x)}</p>`).join('')}
+    ${o.st?.length ? `<div class="dst">${o.st.map(([n, v]) => `<div><span>${n}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+    ${o.note ? `<p class="sub">${esc(o.note)}</p>` : ''}<button class="btn" data-gx="slipx">확인</button></div>`;
+  $('#sheet').hidden = false; confetti();
 }
 /* ----- 자동 감량 제안 ----- */
 // 이 운동 기록으로 TM이 결정되는 종목들
@@ -921,11 +979,13 @@ function renderToday() {
   const nd = nextDay(), d = days[ui.day], cur = curFor(ui.day);
   let h = '', anyOver = false;
   if (LK.some(k => !(S.tm[k] > 0))) {
-    h += `<div class="card warn"><b>1RM을 먼저 넣어주세요</b><p class="sub">설정 → 내 1RM. 모르면 아래 계산기에 최근에 든 무게와 횟수를 넣으세요.</p><button class="btn sm" data-act="goto" data-v="set">설정으로 가기</button></div>`;
+    h += `<div class="card warn"><b>1RM을 먼저 넣어주세요</b><p class="sub">설정 맨 위 내 1RM. 모르면 그 아래 계산기에 최근에 든 무게와 횟수를 넣으세요.</p><button class="btn sm" data-act="goto" data-v="set">설정으로 가기</button></div>`;
   }
   h += dlCards();
   h += `<div class="chips">${days.map((x, i) => `<button class="chip ${i === ui.day ? 'on' : ''}" data-act="day" data-v="${i}">${dayLabel(x, i)}${i === nd ? ' · 다음' : ''}</button>`).join('')}</div>`;
-  h += `<div class="dayhead"><div><div class="sub">${PLANS[S.settings.plan].n} · ${ui.day + 1}일차 · ${DAY_NAME[d.k][1]}</div><h2>${d.t}</h2></div><input type="date" id="sdate" value="${cur ? cur.date : today()}"></div>`;
+  h += `<div class="dayhead"><div><div class="sub">${PLANS[S.settings.plan].n} · ${ui.day + 1}일차 · ${DAY_NAME[d.k][1]}</div><h2>${d.t}</h2></div><input type="date" id="sdate" value="${cur && (cur.t0 || cur.auto === false) ? cur.date : today()}"></div>`;
+  if (cur?.t0) h += `<p class="wt"><i></i><span id="wt">${wNow(cur)}</span></p>`;
+  else if (d.it.every(it => S.tm[it.b] > 0)) h += `<button class="btn ghost" style="margin-bottom:12px" data-act="wstart">운동 시작</button>`;
   const cond = cur && cur.cond ? cur.cond : 100;
   // 전체 세트를 한 줄로 펴서 '지금 할 세트'를 찾음
   const flat = d.it.flatMap((it, ii) => setsOf(it).map(([[p, r, a], si], ni, arr) => {
@@ -995,15 +1055,17 @@ async function finish() {
       S.tm[l] = to; S.tmLog.push({ d: date, l, from, to, why: `${d.t} ★1+ ${r}회` }); ch.push({ l, from, to });
     }
   });
-  S.sessions.push({ id: Date.now(), d: date, plan: S.settings.plan, day: ui.day, t: d.t, items, memo: cur.memo || '', top: r, ch, vol: volOf(items), cond, pgl: d.pg });
+  S.sessions.push({ id: Date.now(), d: date, plan: S.settings.plan, day: ui.day, t: d.t, items, memo: cur.memo || '', top: r, ch, vol: volOf(items), cond, pgl: d.pg, ...wTime(cur) });
   S.lastDay = ui.day; S.current = null; ui.day = null; save();
-  let msg = '운동 저장 완료 ✓';
-  if (cond < 100) msg += `\n컨디션 ${cond}% 날 → TM 유지`;
-  else if (ch.length) msg += '\n' + ch.map(c => `${LIFTS[c.l].n} TM ${fmt(c.from)} → ${fmt(c.to)}${U()} (+${fmt(c.to - c.from)})`).join('\n');
-  else if (d.pg.length && r != null) msg += `\n★1+ ${r}회 → TM 유지`;
-  const sug = dlSuggestions();
-  if (sug.length) msg += '\n⚠ ' + sug.map(x => `${LIFTS[x.l].n} ${x.n}번 연속 실패`).join(', ') + ' → 화면 위에서 감량 여부를 골라주세요';
-  toast(msg, 6000); stopTimer(); render(); window.scrollTo(0, 0); anim('fade');
+  const se = S.sessions[S.sessions.length - 1], sug = dlSuggestions(), dn = items.flatMap(i => i.sets).filter(x => x.done).length;
+  stopTimer(); render(); window.scrollTo(0, 0); anim('fade');
+  cheer({
+    t: `${S.sessions.length}번째 운동 완료`,
+    m: cond < 100 ? '컨디션이 안 좋은데도 끝까지 했어요. 대단해요!' : ch.length ? '더 강해졌어요. ' + pick1(CHEER) : pick1(CHEER),
+    big: ch.map(c => `${LIFTS[c.l].n} TM ${fmt(c.from)} → ${fmt(c.to)}${U()}`),
+    st: [...(se.t0 ? [['운동 시간', mins(se.t0, se.t1) + '분'], ['시작 ~ 종료', `${hhmm(se.t0)} ~ ${hhmm(se.t1)}`]] : []), ['완료 세트', dn + '세트'], ['볼륨', big(se.vol) + U()], ...(r != null ? [['★ 세트', r + '회']] : [])],
+    note: [cond < 100 ? `컨디션 ${cond}% 날이라 TM은 그대로예요.` : !ch.length && d.pg.length && r != null ? 'TM은 그대로예요.' : '', sug.length ? sug.map(x => `${LIFTS[x.l].n} ★ 세트 ${x.n}번 연속 실패`).join(', ') + '. 운동 화면 위에서 감량할지 골라 주세요.' : ''].filter(Boolean).join(' '),
+  });
 }
 
 /* ===== 기록 ===== */
@@ -1052,6 +1114,7 @@ function renderHist() {
     const open = ui.open[s.id];
     h += `<div class="ses"><div class="h" data-act="toggle" data-v="${s.id}"><b>${s.d.slice(5).replace('-', '/')} · ${esc(s.t)}</b><span class="sub">${big(s.vol || 0)}${U()} ${open ? '▲' : '▼'}</span></div>`;
     const chs = (s.ch || []).map(c => `${LIFTS[c.l].n} +${fmt(c.to - c.from)}`).join(', ');
+    if (s.t0) h += `<div class="sub">${wSpan(s)}</div>`;
     h += `<div class="sub">${s.cond && s.cond < 100 ? '컨디션 ' + s.cond + '% · ' : ''}${s.top != null ? '★1+ ' + s.top + '회' : ''}${chs ? ' · TM ' + chs : ''}</div>`;
     if (open) {
       h += '<div class="det">';
@@ -1059,6 +1122,7 @@ function renderHist() {
         h += `<div class="ln"><b>${esc(it.n)}</b> (TM ${fmt(it.tm)})<br>${it.sets.map(st => `${fmt(st.w)}×${st.act ?? st.r}${st.done ? '' : '(✗)'}`).join(', ')}</div>`;
       });
       if (s.memo) h += `<div class="ln">메모: ${esc(s.memo)}</div>`;
+      h += `<div class="grid2 wte"><label class="fld">시작<input type="time" data-wt="${s.id}.0" value="${s.t0 ? hhmm(s.t0) : ''}"></label><label class="fld">종료<input type="time" data-wt="${s.id}.1" value="${s.t0 ? hhmm(s.t1) : ''}"></label></div>`;
       h += `</div><div class="acts"><button class="btn danger sm" data-act="delses" data-v="${s.id}">기록 삭제</button></div>`;
     }
     h += '</div>';
@@ -1145,21 +1209,30 @@ async function ibSave() {
 }
 
 /* ===== 설정 ===== */
-// 1RM을 넣으면 TM을 계산. 비어 있으면 지금 TM으로 거꾸로 구한 값을 흐리게 보여줌
-const rmDot = l => `<i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(${LIFTS[l].c});margin-right:6px"></i>${LIFTS[l].n}`;
+// 설정 맨 위: 지금 TM을 보여 주고, 1RM은 접어 둠 (TM이 없으면 펼침)
+const rmDot = l => `<i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(${LIFTS[l].c});margin-right:6px"></i>${{ squat: '스쿼트', bench: '벤치', deadlift: '데드', ohp: 'OHP' }[l]}`;
 const rmU = l => S.pr[l] > 0 ? +(S.pr[l] * (U() === 'lb' ? 2.20462 : 1)).toFixed(1) : '';
-const rmTM = l => S.tm[l] > 0 ? `TM ${fmt(S.tm[l])}${U()}` : 'TM은 자동 계산';
-const rmHint = l => S.tm[l] > 0 ? '약 ' + fmt(S.tm[l] / (S.settings.tmPct / 100), 0) : '0';
+const RMO = ['squat', 'bench', 'deadlift', 'ohp'];
+function tmLast(l) { // 마지막 변화
+  const x = S.tmLog.filter(y => y.l === l).pop();
+  if (!(S.tm[l] > 0)) return '1RM을 넣으면 계산돼요';
+  if (!x || !(x.from > 0) || x.from === x.to) return '시작 TM';
+  const v = +(x.to - x.from).toFixed(2), star = /★1\+ (\d+)회/.exec(x.why || '');
+  return `<b class="${v > 0 ? 'up' : 'down'}">${v > 0 ? '▲ +' : '▼ '}${fmt(v)}</b> ${+x.d.slice(5, 7)}/${+x.d.slice(8)}${star ? ` ★ ${star[1]}회` : ''}`;
+}
+const rmEst = l => { const s = starE1(l); return s.length ? `최근 ★ 세트로 추정 ${fmt(s[s.length - 1][1], 0)}${U()}` : ''; };
 const rmSum = () => prTotal() ? `3대 합계 <b>${fmt(prTotal(), 1)}kg</b> / ${S.goal.total}kg` : '스쿼트·벤치·데드를 다 넣으면 3대 합계가 나와요';
 function rmCard() {
-  return `<div class="card"><h2>내 1RM (${U()})</h2><div class="sub">한 번 들 수 있는 최고 무게. 넣으면 TM(${S.settings.tmPct}%)과 모든 세트 무게가 계산돼요</div>
-    ${['squat', 'bench', 'deadlift', 'ohp'].map(l => `<div class="f"><span class="lbl">${rmDot(l)}<span class="sub" id="rt-${l}">${rmTM(l)}</span></span><input type="number" inputmode="decimal" data-rm="${l}" value="${rmU(l)}" placeholder="${rmHint(l)}" aria-label="${LIFTS[l].n} 1RM"></div>`).join('')}
-    <p class="sub" id="rmsum">${rmSum()}</p>
-    <details class="wu"><summary>TM 직접 조정</summary>${LK.map(l => `<div class="f"><span class="lbl">${rmDot(l)}</span><span class="step"><button data-act="tmstep" data-l="${l}" data-v="-1" aria-label="감소">−</button><input type="number" inputmode="decimal" data-tm="${l}" value="${S.tm[l] || ''}" placeholder="0" aria-label="${LIFTS[l].n} TM"><button data-act="tmstep" data-l="${l}" data-v="1" aria-label="증가">+</button></span></div>`).join('')}</details></div>`;
+  const none = LK.some(l => !(S.tm[l] > 0));
+  return `<div class="card"><h2>지금 TM (${U()})</h2><div class="sub">세트 무게의 기준. ★ 세트 결과로 자동으로 올라요</div>
+    ${RMO.map(l => `<div class="f"><span class="lbl">${rmDot(l)}<span class="sub" id="rt-${l}">${tmLast(l)}</span></span><span class="step"><button data-act="tmstep" data-l="${l}" data-v="-1" aria-label="감소">−</button><input type="number" inputmode="decimal" data-tm="${l}" value="${S.tm[l] || ''}" placeholder="0" aria-label="${LIFTS[l].n} TM"><button data-act="tmstep" data-l="${l}" data-v="1" aria-label="증가">+</button></span></div>`).join('')}
+    <details class="wu" id="rmd" ${none || ui.rm ? 'open' : ''}><summary>내 1RM</summary><div class="sub">실제로 한 번 든 최고 무게. TM은 1RM의 ${S.settings.tmPct}%예요</div>
+    ${RMO.map(l => `<div class="f"><span class="lbl">${rmDot(l)}<span class="sub">${rmEst(l)}</span></span><input type="number" inputmode="decimal" data-rm="${l}" value="${rmU(l)}" placeholder="0" aria-label="${LIFTS[l].n} 1RM"></div>`).join('')}
+    <p class="sub" id="rmsum">${rmSum()}</p></details></div>`;
 }
 function rmShow(l) { // 다음 칸 입력이 끊기지 않게 글자만 바꿈
-  $('#rt-' + l).textContent = rmTM(l); $('#rmsum').innerHTML = rmSum();
-  view.querySelector(`[data-tm="${l}"]`).value = S.tm[l] || ''; view.querySelector(`[data-rm="${l}"]`).placeholder = rmHint(l);
+  $('#rt-' + l).innerHTML = tmLast(l); $('#rmsum').innerHTML = rmSum();
+  view.querySelector(`[data-tm="${l}"]`).value = S.tm[l] || '';
 }
 function renderSet() {
   const s = S.settings;
@@ -1376,10 +1449,10 @@ function renderTotal() {
   let h = `<div class="card"><span class="bn" style="font-family:var(--num);font-size:54px;font-weight:700;letter-spacing:-2px;line-height:1.1">${fmt(t, 0)}<small>/ ${G}kg</small></span>${stackHTML()}</div>`;
   if (ready) {
     const need = (G - t) / mon;
-    h += `<div class="card"><h2>${t >= G ? '추정치로는 이미 넘었어요' : `${fmt(G - t, 0)}kg 남음`}</h2><p class="sub" style="margin:6px 0 0">${t >= G ? '컨디션 좋은 날 실제로 들어 보고 아래에 적어 주세요.' : `연말까지 매달 <b>+${fmt(need, 1)}kg</b> 필요 (3종목 합계)`}<br>${f ? `최근 추세: 매달 ${f.perMonth >= 0 ? '+' : ''}${fmt(f.perMonth, 1)}kg${f.date ? ` → <b>${fullDate(f.date)}</b> 예상` : ''}` : '3주 이상 기록이 쌓이면 달성 예상일이 나와요.'}</p></div>`;
+    h += `<div class="card"><h2>${t >= G ? '추정치로는 이미 넘었어요' : `${fmt(G - t, 0)}kg 남음`}</h2><p class="sub" style="margin:6px 0 0">${t >= G ? '컨디션 좋은 날 실제로 들어 보고 아래 신기록에 넣어 주세요.' : `연말까지 매달 <b>+${fmt(need, 1)}kg</b> 필요 (3종목 합계)`}<br>${f ? `최근 추세: 매달 ${f.perMonth >= 0 ? '+' : ''}${fmt(f.perMonth, 1)}kg${f.date ? ` → <b>${fullDate(f.date)}</b> 예상` : ''}` : '3주 이상 기록이 쌓이면 달성 예상일이 나와요.'}</p></div>`;
   }
   h += `<div class="card"><h2>3대 합계 (추정)</h2><div class="sub">★ 세트로 계산한 스쿼트+벤치+데드 1RM (kg)</div><div class="chart" id="g-tot"></div></div>`;
-  h += `<div class="card"><h2>실측 1RM</h2><div class="sub">직접 들어 본 최고 무게(kg). 합계가 ${G}을 넘으면 목표 달성. 여기서 바꾸면 TM은 그대로</div>${BIG3.map(l => `<div class="f"><span class="lbl">${LIFTS[l].n}</span><input type="number" inputmode="decimal" data-pr="${l}" value="${S.pr[l] || ''}" placeholder="-"></div>`).join('')}<p class="sub" id="prsum">합계 ${prTotal() ? fmt(prTotal(), 1) + 'kg' : '-'}</p></div>`;
+  h += `<div class="card"><div class="ih"><h2>실제로 든 합계</h2><b>${prTotal() ? fmt(prTotal(), 1) + 'kg' : '-'}</b></div><p class="sub" style="margin:4px 0 12px">${BIG3.map(l => `${LIFTS[l].n} ${S.pr[l] ? fmt(S.pr[l], 1) : '-'}`).join(' · ')}<br>${G}kg을 넘으면 목표 달성</p><button class="btn ghost sm" data-act="gorm">신기록 넣기</button></div>`;
   view.innerHTML = h;
   lineChart($('#g-tot'), [{ n: '', c: '--s1', pts: totalSeries() }], { unit: 'kg', label: '3대 합계', empty: '스쿼트·벤치·데드의 ★ 세트를 한 번씩 하면 표시돼요' });
 }
@@ -1604,7 +1677,7 @@ function dayDetail(d) {
   let h = '';
   r.lift.forEach(x => {
     const it = (x.items || []).map(i => { const dn = i.sets.filter(y => y.done); if (!dn.length) return ''; const m = dn.reduce((p, y) => y.w > p.w ? y : p); return `${esc(i.n)} ${fmt(m.w)}${U()} × ${m.act ?? m.r} (${dn.length}세트)`; }).filter(Boolean).join('<br>');
-    const ex = [x.vol ? `볼륨 ${big(x.vol)}${U()}` : '', ...(x.ch || []).map(c => `${LIFTS[c.l].n} TM ${fmt(c.from)} → ${fmt(c.to)}`), x.cond < 100 ? `컨디션 ${x.cond}%` : '', x.memo ? esc(x.memo) : ''].filter(Boolean).join(' · ');
+    const ex = [wSpan(x), x.vol ? `볼륨 ${big(x.vol)}${U()}` : '', ...(x.ch || []).map(c => `${LIFTS[c.l].n} TM ${fmt(c.from)} → ${fmt(c.to)}`), x.cond < 100 ? `컨디션 ${x.cond}%` : '', x.memo ? esc(x.memo) : ''].filter(Boolean).join(' · ');
     h += row('--s1', '3대 · ' + esc(x.t), it, ex);
   });
   for (const k of ['planche', 'mu']) r[k].forEach(x => { h += row(GOALS[k].c, `${k === 'planche' ? '플란체' : '머슬업'} · ${SKILL[k].steps[x.step].n}`, x.sets.join(', ') + skU(k, x.step), [x.c, x.aux ? `보조 ${x.aux}개` : ''].filter(Boolean).join(' · ')); });
@@ -1844,7 +1917,7 @@ document.addEventListener('click', async e => {
   else if (a === 'setdone') {
     const c = await ensureCur(); if (!c) return;
     if (v !== '' && num(c.reps[k]) == null) c.reps[k] = v;
-    c.done[k] = true; save(); startTimer(); render();
+    c.done[k] = true; touch(c); save(); startTimer(); render();
   }
   else if (a === 'delset') { sk(k).draft.splice(+v, 1); save(); render(); }
   else if (a === 'aux') { (sk(k).aux ||= {})[v] = !sk(k).aux[v]; save(); render(); }
@@ -1852,7 +1925,9 @@ document.addEventListener('click', async e => {
     const st = sk(k); if (!st.draft?.length) return;
     holdStop(false);
     st.log.push({ id: Date.now(), d: today(), step: st.step, c: skCyc(k).n, sets: st.draft, aux: Object.values(st.aux || {}).filter(Boolean).length });
-    st.draft = []; st.aux = {}; save(); stopTimer(); toast(skPassed(k) ? `${skStep(k).n} 통과!` : `훈련 저장 · 다음은 ${skCyc(k).n}하는 날`); top();
+    const sets = st.draft, u = skU(k);
+    st.draft = []; st.aux = {}; save(); stopTimer(); top();
+    cheer({ t: `${k === 'planche' ? '플란체' : '머슬업'} ${skLog(k).length}번째 훈련 완료`, m: pick1(CHEER), big: skPassed(k) ? [`${skStep(k).n} 통과!`] : [], st: [['세트', sets.length + '세트'], ['최고', Math.max(...sets) + u]], note: skPassed(k) ? '' : `다음은 ${skCyc(k).n}하는 날` });
   }
   else if (a === 'step') {
     if (+v === sk(k).step) return;
@@ -1865,7 +1940,8 @@ document.addEventListener('click', async e => {
   else if (a === 'runsave') {
     const km = num($('#rk').value), sec = (num($('#rm').value) || 0) * 60 + (num($('#rs').value) || 0);
     if (!(km > 0)) { toast('거리를 입력하세요'); return; }
-    S.runs.push({ id: Date.now(), d: $('#rd').value || today(), km, sec }); save(); toast(`${fmt(km, 2)}km 저장`); render();
+    S.runs.push({ id: Date.now(), d: $('#rd').value || today(), km, sec }); save(); render();
+    cheer({ t: '달리기 완료', m: pick1(CHEER), big: [`${fmt(km, 2)}km`], st: sec ? [['시간', clock(sec)], ['페이스', pace({ km, sec }) + '/km']] : [] });
   }
   else if (a === 'rundel') { if (await ask('이 달리기 기록을 삭제할까요?')) { S.runs = S.runs.filter(r => String(r.id) !== v); save(); render(); } }
   else if (a === 'runall') { ui.runAll = !ui.runAll; render(); }
@@ -1884,8 +1960,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.pr) { S.pr[t.dataset.pr] = num(t.value) || 0; save(); render(); }
-  else if (t.dataset.gs) {
+  if (t.dataset.gs) {
     const [o, k] = t.dataset.gs.split('.');
     if (t.type === 'number') S[o][k] = k === 'l0' ? clamp(+t.value || 3, 1, PEAK) : Math.max(0, +t.value || 0);
     else if (t.value) S[o][k] = t.value;
@@ -1903,13 +1978,14 @@ view.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, v = b.dataset.v;
   if (a === 'goto') { ui.tab = v; render(); window.scrollTo(0, 0); }
+  else if (a === 'gorm') { ui.rm = true; ui.tab = 'set'; render(); ui.rm = false; $('#rmd').scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); }
   else if (a === 'day') {
     const i = +v; if (i === ui.day) return;
     ui.day = i; render();
   }
   else if (a === 'chk') {
     const c = await ensureCur(); if (!c) return;
-    const k = b.dataset.k; c.done[k] = !c.done[k]; save();
+    const k = b.dataset.k; c.done[k] = !c.done[k]; touch(c); save();
     if (c.done[k]) startTimer();
     render();
   }
@@ -1930,6 +2006,7 @@ view.addEventListener('click', async e => {
     const c = await ensureCur(); if (!c) return;
     c.cond = +v; save(); render();
   }
+  else if (a === 'wstart') { const c = await ensureCur(); if (!c) return; touch(c); save(); render(); }
   else if (a === 'finish') finish();
   else if (a === 'reset') { if (await ask('이 날 체크·입력을 모두 지울까요?')) { S.current = null; save(); render(); } }
   else if (a === 'range') { ui.range = v; render(); }
@@ -1981,15 +2058,24 @@ view.addEventListener('input', async e => {
     el.hidden = !(km > 0 && sec > 0); if (!el.hidden) el.innerHTML = `페이스 <b>${pace({ km, sec })}/km</b>`;
   }
 });
-view.addEventListener('change', e => {
+view.addEventListener('change', async e => {
   const t = e.target;
-  if (t.id === 'sdate') { const c = curFor(ui.day); if (c) { c.date = t.value; save(); } }
+  if (t.id === 'sdate') { const c = curFor(ui.day); if (c) { c.date = t.value || today(); c.auto = false; save(); } }
+  else if (t.dataset.wt) { // 기록에서 시작·종료 시각 고치기
+    const [id, i] = t.dataset.wt.split('.'), x = S.sessions.find(y => String(y.id) === id), p = t.closest('.wte').querySelectorAll('input');
+    if (!x || !p[0].value || !p[1].value) return;
+    const at = v => new Date(x.d + 'T' + v + ':00').getTime(), a = at(p[0].value); let z = at(p[1].value);
+    if (z < a) z += DAY; // 자정을 넘긴 운동
+    x.t0 = a; x.t1 = z; save(); render();
+  }
   else if (t.id === 'cl') calcOut();
   else if (t.dataset.rm) {
     const l = t.dataset.rm, v = Math.max(0, num(t.value) || 0);
     S.pr[l] = +toKg(v).toFixed(2); save();
-    if (v) setTM(l, v * S.settings.tmPct / 100, '1RM 입력');
-    rmShow(l);
+    const to = rnd(v * S.settings.tmPct / 100), was = S.tm[l];
+    // 이미 쌓아 온 TM은 묻고 바꿈
+    if (v && to !== was && (!(was > 0) || await ask(`${LIFTS[l].n} TM도 바꿀까요?\n지금 TM ${fmt(was)}${U()} → 새 1RM의 ${S.settings.tmPct}%는 ${fmt(to)}${U()}`, '그대로', '바꾸기'))) setTM(l, to, '1RM 입력');
+    if ($('#rt-' + l)) rmShow(l);
   }
   else if (t.dataset.tm) { setTM(t.dataset.tm, t.value, '수동 입력'); rmShow(t.dataset.tm); }
   else if (t.dataset.inv) {
