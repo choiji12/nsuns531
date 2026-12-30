@@ -344,7 +344,7 @@ h2+.lg{border-top:0}.lg .sub{display:block}.lg .xb{margin-right:-12px}
    데이터: localStorage + 자동 저장(비공개 GitHub 저장소 workout-data)
    ========================================================= */
 const KEY = 'nsuns531.v1';
-const APP_VER = 'v19';
+const APP_VER = 'v20';
 const $ = s => document.querySelector(s);
 const view = $('#view');
 
@@ -437,6 +437,7 @@ function defaults() {
     // 5대 목표
     goal: { total: 400, end: '2027-12-31' },
     pr: { squat: 0, bench: 0, deadlift: 0, ohp: 0 }, // 1RM(kg). 설정에서 넣으면 TM도 계산
+    prLog: [], // 1RM이 바뀐 날 {d, l, w(kg)}
     sk: { planche: { ver: 2, step: 0, log: [], draft: [], aux: {} }, mu: { step: 0, log: [], draft: [], aux: {} } },
     runs: [], run: { on: false, race: '2027-10-31', start: '2027-01-04', l0: 3, limit: 150, aim: 140 },
     smoke: { quit: '2027-01-01', perDay: 0, pack: 4500, slips: [] }, // slips: 피운 것만 {id,t,why,n,memo}
@@ -461,6 +462,8 @@ function merge(d, s) {
     p.ver = 2; p.step = used ? M[pl.step || 0] : 0; p.log = (pl.log || []).map(x => ({ ...x, step: M[x.step] })); p.aux = {};
   }
   if (!Array.isArray(o.runs)) o.runs = [];
+  if (!Array.isArray(s.prLog)) o.prLog = Object.keys(o.pr).filter(l => o.pr[l] > 0) // v19까지는 날짜가 없어 TM을 처음 넣은 날로
+    .map(l => ({ d: o.tmLog.find(x => x.l === l)?.d || o.sessions[0]?.d || ymd(new Date()), l, w: o.pr[l] }));
   o.test = { ...d.test, ...(s.test || {}) }; if (!Array.isArray(o.tests)) o.tests = [];
   o.vids = (Array.isArray(o.vids) ? o.vids : []).filter(x => x && /^[\w-]{11}$/.test(x.id));
   if (!Array.isArray(o.vcat)) o.vcat = d.vcat;
@@ -1042,7 +1045,7 @@ async function tDone() {
   if (!best) { if (await ask('성공한 시도가 없어요. 이 시도들을 지울까요?\n쉬었다가 다른 날 다시 재면 돼요.')) { delete S.test.cur[l]; save(); render(); } return; }
   const was = S.pr[l] || 0, id = Date.now(), up = best > was + .05;
   S.tests.push({ id, l, d: today(), w: best, tries: c.tries, ...wTime(c) });
-  if (up) S.pr[l] = best;
+  if (up) setPr(l, best);
   delete S.test.cur[l]; S.test.done[l] = id; ui.tl = null;
   const x = S.tests[S.tests.length - 1], all = TL.every(k => S.test.done[k]), wk = all ? tClose() : 0;
   save(); stopTimer(); render(); window.scrollTo(0, 0); anim('fade');
@@ -1468,19 +1471,27 @@ function starE1(l) {
   S.tests.forEach(x => { if (x.l === l) by[x.d] = kgTo(x.w); });
   return Object.entries(by).sort((a, b) => a[0].localeCompare(b[0]));
 }
+function setPr(l, kg) { // 낮게 고치면 그보다 높던 값은 잘못 넣은 것으로 보고 지움
+  S.pr[l] = kg;
+  S.prLog = S.prLog.filter(x => x.l !== l || (x.w <= kg && x.d !== today()));
+  if (kg > 0) S.prLog.push({ d: today(), l, w: kg });
+}
+// d일까지의 최고 1RM(kg): 넣은 1RM, 측정, ★ 세트 계산값 중 가장 높은 것. 측정한 날 이전의 ★ 계산값은 측정 결과로 대신함
+function bestAt(l, d = '9999') {
+  const t = S.tests.filter(x => x.l === l && x.d <= d).map(x => x.d).sort().pop() || '';
+  return Math.max(0, ...S.prLog.filter(x => x.l === l && x.d <= d).map(x => x.w), ...starE1(l).filter(x => x[0] >= t && x[0] <= d).map(x => toKg(x[1])));
+}
 function lift1RM(l) {
-  const s = starE1(l);
-  if (s.length) return { v: toKg(s[s.length - 1][1]), src: '★ 세트' };
+  const v = bestAt(l);
+  if (v > 0) return { v, src: '최고' };
   if (S.tm[l] > 0) return { v: toKg(S.tm[l] / (S.settings.tmPct / 100)), src: 'TM' };
   return { v: 0, src: '' };
 }
 const totalNow = () => BIG3.reduce((a, l) => a + lift1RM(l).v, 0);
 const prTotal = () => BIG3.every(l => S.pr[l] > 0) ? BIG3.reduce((a, l) => a + S.pr[l], 0) : 0;
 function totalSeries() {
-  const cur = {}, by = {};
-  BIG3.flatMap(l => starE1(l).map(([d, v]) => [d, l, v])).sort((a, b) => a[0].localeCompare(b[0]))
-    .forEach(([d, l, v]) => { cur[l] = toKg(v); if (BIG3.every(x => cur[x])) by[d] = +BIG3.reduce((a, x) => a + cur[x], 0).toFixed(1); });
-  return Object.entries(by).map(([d, v]) => [T(d), v]);
+  const ds = [...new Set(BIG3.flatMap(l => [...starE1(l).map(x => x[0]), ...S.prLog.filter(x => x.l === l).map(x => x.d)]))].sort();
+  return ds.map(d => [d, BIG3.map(l => bestAt(l, d))]).filter(x => x[1].every(v => v > 0)).map(([d, v]) => [T(d), +(v[0] + v[1] + v[2]).toFixed(1)]);
 }
 // 최근 12주 추세로 달성일 예측 (3주·4점 이상 있어야 계산)
 function totalForecast() {
@@ -1548,10 +1559,10 @@ function renderTotal() {
     const need = (G - t) / mon;
     h += `<div class="card"><h2>${t >= G ? '추정치로는 이미 넘었어요' : `${fmt(G - t, 0)}kg 남음`}</h2><p class="sub" style="margin:6px 0 0">${t >= G ? '컨디션 좋은 날 실제로 들어 보고 아래 신기록에 넣어 주세요.' : `연말까지 매달 <b>+${fmt(need, 1)}kg</b> 필요 (3종목 합계)`}<br>${f ? `최근 추세: 매달 ${f.perMonth >= 0 ? '+' : ''}${fmt(f.perMonth, 1)}kg${f.date ? ` → <b>${fullDate(f.date)}</b> 예상` : ''}` : '3주 이상 기록이 쌓이면 달성 예상일이 나와요.'}</p></div>`;
   }
-  h += `<div class="card"><h2>3대 합계 (추정)</h2><div class="sub">★ 세트로 계산한 스쿼트+벤치+데드 1RM (kg)</div><div class="chart" id="g-tot"></div></div>`;
+  h += `<div class="card"><h2>3대 합계 추이</h2><div class="sub">종목마다 1RM과 ★ 세트 계산값 중 최고 기록을 더한 값 (kg)</div><div class="chart" id="g-tot"></div></div>`;
   h += `<div class="card"><div class="ih"><h2>실제로 든 합계</h2><b>${prTotal() ? fmt(prTotal(), 1) + 'kg' : '-'}</b></div><p class="sub" style="margin:4px 0 12px">${BIG3.map(l => `${LIFTS[l].n} ${S.pr[l] ? fmt(S.pr[l], 1) : '-'}`).join(' · ')}<br>${G}kg을 넘으면 목표 달성</p><button class="btn ghost sm" data-act="gorm">신기록 넣기</button></div>` + testCard();
   view.innerHTML = h;
-  lineChart($('#g-tot'), [{ n: '', c: '--s1', pts: totalSeries() }], { unit: 'kg', label: '3대 합계', empty: '스쿼트·벤치·데드의 ★ 세트를 한 번씩 하면 표시돼요' });
+  lineChart($('#g-tot'), [{ n: '', c: '--s1', pts: totalSeries() }], { unit: 'kg', label: '3대 합계', empty: '스쿼트·벤치·데드의 1RM을 넣거나 ★ 세트를 하면 표시돼요' });
 }
 
 // 컷오프·목표 시간 → 페이스와 구간 통과 시각. 내림이라 이 페이스면 시간 안에 들어옴
@@ -2188,7 +2199,7 @@ view.addEventListener('change', async e => {
   else if (t.id === 'cl') calcOut();
   else if (t.dataset.rm) {
     const l = t.dataset.rm, v = Math.max(0, num(t.value) || 0);
-    S.pr[l] = +toKg(v).toFixed(2); save();
+    setPr(l, +toKg(v).toFixed(2)); save();
     const to = rnd(v * S.settings.tmPct / 100), was = S.tm[l];
     // 이미 쌓아 온 TM은 묻고 바꿈
     if (v && to !== was && (!(was > 0) || await ask(`${LIFTS[l].n} TM도 바꿀까요?\n지금 TM ${fmt(was)}${U()} → 새 1RM의 ${S.settings.tmPct}%는 ${fmt(to)}${U()}`, '그대로', '바꾸기'))) setTM(l, to, '1RM 입력');
